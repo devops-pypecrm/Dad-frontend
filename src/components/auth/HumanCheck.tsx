@@ -2,14 +2,7 @@ import { Check, Loader2, RotateCcw, ShieldCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { HumanCheckStatus } from './useHumanCheck';
 
-/**
- * PypeCRM-styled "I'm not a robot" check backed by Google reCAPTCHA v3
- * (invisible). Google's own widget is never shown; the badge is hidden in
- * index.css and the required attribution text is rendered below instead.
- *
- * The site key comes from GET /api/public/recaptcha-config — when the server
- * has no keys configured, `enabled` is false and nothing renders.
- */
+/** PypeCRM-styled "I'm not a robot" check (UI only, see useHumanCheck). */
 
 export function HumanCheck({ status, onVerify, highlight }: { status: HumanCheckStatus; onVerify: () => void; highlight?: boolean }) {
     if (status === 'off') return null;
@@ -63,11 +56,6 @@ export function HumanCheck({ status, onVerify, highlight }: { status: HumanCheck
                     <span className="text-[9px] font-semibold tracking-wide text-muted-foreground mt-0.5">PYPE SHIELD</span>
                 </span>
             </button>
-            <p className="text-[10px] leading-snug text-muted-foreground text-center px-2">
-                Protected by reCAPTCHA. Google{' '}
-                <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer" className="underline hover:text-foreground">Privacy Policy</a>{' '}and{' '}
-                <a href="https://policies.google.com/terms" target="_blank" rel="noreferrer" className="underline hover:text-foreground">Terms</a>{' '}apply.
-            </p>
         </div>
     );
 }

@@ -1160,10 +1160,6 @@ body.happilee-theme {
   --page-bg: #0f0b1a;
 }
 
-/* reCAPTCHA v3: Google's floating badge is hidden; the login form's HumanCheck
-   shows the required "Protected by reCAPTCHA … Privacy Policy and Terms" text instead. */
-.grecaptcha-badge { visibility: hidden !important; }
-
 @keyframes shake {
   0%, 100% { transform: translateX(0); }
   25% { transform: translateX(-5px); }

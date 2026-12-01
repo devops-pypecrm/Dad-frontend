@@ -24,35 +24,24 @@ const Login = () => {
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const human = useHumanCheck('login');
+  const human = useHumanCheck();
   const [humanHighlight, setHumanHighlight] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
 
-    // Human check (reCAPTCHA v3 behind our own UI) — only when the server has it switched on.
-    let recaptchaToken: string | undefined;
-    if (human.required) {
-      if (human.status !== 'verified') {
-        setError("Please confirm you're not a robot.");
-        setHumanHighlight(true);
-        setTimeout(() => setHumanHighlight(false), 600);
-        return;
-      }
-      try {
-        recaptchaToken = await human.getToken(); // fresh token every attempt (they expire in 2 min)
-      } catch {
-        human.reset();
-        setError('Security check expired. Please tick "I\'m not a robot" again.');
-        return;
-      }
+    if (human.status !== 'verified') {
+      setError("Please confirm you're not a robot.");
+      setHumanHighlight(true);
+      setTimeout(() => setHumanHighlight(false), 600);
+      return;
     }
 
     setIsLoading(true);
 
     try {
-      const { data } = await api.post('/auth/login', { email, password, ...(recaptchaToken ? { recaptchaToken } : {}) });
+      const { data } = await api.post('/auth/login', { email, password });
       const sanitizedData = { ...data };
       if (sanitizedData.profileImage && sanitizedData.profileImage.includes('null')) {
         sanitizedData.profileImage = null;
@@ -143,8 +132,6 @@ const Login = () => {
         errorMessage = parsedError.message || 'Unknown Error';
       }
 
-      const errCode = (parsedError.response?.data as { code?: string } | undefined)?.code;
-      if (errCode === 'RECAPTCHA_FAILED' || errCode === 'RECAPTCHA_REQUIRED') human.reset();
 
       setError(errorMessage);
       setIsLoading(false);
@@ -272,7 +259,7 @@ const Login = () => {
                 highlight={humanHighlight}
                 onVerify={() => {
                   setHumanHighlight(false);
-                  setError((prev) => (prev === "Please confirm you're not a robot." || prev.startsWith('Security check') ? '' : prev));
+                  setError((prev) => (prev === "Please confirm you're not a robot." ? '' : prev));
                   human.verify();
                 }}
               />
