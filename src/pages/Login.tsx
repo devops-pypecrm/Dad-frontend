@@ -12,6 +12,8 @@ import { Mail, Lock, Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { saveAndroidToken, saveAndroidApiUrl } from '@/utils/androidBridge';
 import { API_URL } from '@/config';
+import { HumanCheck } from '@/components/auth/HumanCheck';
+import { useHumanCheck } from '@/components/auth/useHumanCheck';
 
 const Login = () => {
   const [email, setEmail] = useState('');
@@ -22,14 +24,35 @@ const Login = () => {
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const human = useHumanCheck('login');
+  const [humanHighlight, setHumanHighlight] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+
+    // Human check (reCAPTCHA v3 behind our own UI) — only when the server has it switched on.
+    let recaptchaToken: string | undefined;
+    if (human.required) {
+      if (human.status !== 'verified') {
+        setError("Please confirm you're not a robot.");
+        setHumanHighlight(true);
+        setTimeout(() => setHumanHighlight(false), 600);
+        return;
+      }
+      try {
+        recaptchaToken = await human.getToken(); // fresh token every attempt (they expire in 2 min)
+      } catch {
+        human.reset();
+        setError('Security check expired. Please tick "I\'m not a robot" again.');
+        return;
+      }
+    }
+
     setIsLoading(true);
 
     try {
-      const { data } = await api.post('/auth/login', { email, password });
+      const { data } = await api.post('/auth/login', { email, password, ...(recaptchaToken ? { recaptchaToken } : {}) });
       const sanitizedData = { ...data };
       if (sanitizedData.profileImage && sanitizedData.profileImage.includes('null')) {
         sanitizedData.profileImage = null;
@@ -119,6 +142,9 @@ const Login = () => {
         // Other unexpected errors
         errorMessage = parsedError.message || 'Unknown Error';
       }
+
+      const errCode = (parsedError.response?.data as { code?: string } | undefined)?.code;
+      if (errCode === 'RECAPTCHA_FAILED' || errCode === 'RECAPTCHA_REQUIRED') human.reset();
 
       setError(errorMessage);
       setIsLoading(false);
@@ -240,6 +266,16 @@ const Login = () => {
                   </button>
                 </div>
               </div>
+
+              <HumanCheck
+                status={human.status}
+                highlight={humanHighlight}
+                onVerify={() => {
+                  setHumanHighlight(false);
+                  setError((prev) => (prev === "Please confirm you're not a robot." || prev.startsWith('Security check') ? '' : prev));
+                  human.verify();
+                }}
+              />
 
               {error && (
                 <div className="p-3 rounded-md bg-destructive/15 text-destructive text-sm flex items-center gap-2">
