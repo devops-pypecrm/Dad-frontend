@@ -23,6 +23,7 @@ import { TeamTargetsCard } from "@/components/dashboard-v2/TeamTargetsCard";
 import { MyRecentActivity } from "@/components/dashboard-v2/MyRecentActivity";
 import { useDashboardRoleTier } from "@/components/dashboard-v2/useDashboardRoleTier";
 import { DateRangeDropdown, getDefaultDateRange, type DateRangeValue } from "@/components/dashboard-v2/DateRangeDropdown";
+import { LostApprovalsPanel } from "@/components/opportunities/LostApprovalsPanel";
 
 interface Branch {
   id: string;
@@ -74,6 +75,8 @@ export default function DashboardV2() {
         </div>
       </div>
 
+      <LostApprovalsPanel />
+
       <div data-tour="dashboard-kpis">
         <QuickStatsBar range={range} branchId={selectedBranchId} />
       </div>
@@ -101,6 +104,8 @@ export default function DashboardV2() {
         </div>
       </div>
 
+      <LostApprovalsPanel />
+
       {tier !== "full" && (
         <div className="rounded-[10px] bg-card border border-border overflow-hidden p-4 sm:p-6">
           {tier === "teamLead" ? <TeamTargetsCard /> : <MyTargetProgress />}
@@ -124,6 +129,8 @@ export default function DashboardV2() {
           {tier === "full" && <BranchPerformanceChart />}
         </div>
       </div>
+
+      <LostApprovalsPanel />
 
       <ToolsSection tier={tier} />
     </div>

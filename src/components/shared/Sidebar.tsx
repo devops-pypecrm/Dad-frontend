@@ -1,4 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import { cn, isAdmin, isOrgAdmin, isSuperAdmin, isManager, canAccessSettings, formatRoleName } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -290,6 +291,17 @@ export function SidebarContent({ isCollapsed, setIsCollapsed }: SidebarProps) {
 
   const userIsSuperAdmin = isSuperAdmin(user);
 
+  const { data: pendingLostApprovals = [] } = useQuery({
+    queryKey: ["lost-approvals"],
+    queryFn: async () => {
+      const res = await api.get("/opportunities/lost-approvals");
+      return (res.data?.opportunities || []) as any[];
+    },
+    enabled: !!user && !userIsSuperAdmin,
+    refetchInterval: 60000,
+  });
+  const lostApprovalsCount = pendingLostApprovals.length;
+
   // My Team data for sidebar hierarchy
   const [teamData, setTeamData] = useState<{ team: any[]; managedBranches: any[] }>({ team: [], managedBranches: [] });
   const [teamExpanded, setTeamExpanded] = useState(false);
@@ -573,7 +585,12 @@ export function SidebarContent({ isCollapsed, setIsCollapsed }: SidebarProps) {
                               "h-4 w-4 shrink-0 transition-colors stroke-[1.75]",
                               isActive ? "text-white" : "text-sidebar-text/60 group-hover:text-sidebar-text"
                             )} />
-                            <span>{item.title}</span>
+                            <span className="flex-1 truncate">{item.title}</span>
+                            {item.href === "/opportunities" && lostApprovalsCount > 0 && (
+                              <span className="ml-auto inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-semibold bg-amber-500 text-white">
+                                {lostApprovalsCount}
+                              </span>
+                            )}
                           </Link>
                         );
                       })}

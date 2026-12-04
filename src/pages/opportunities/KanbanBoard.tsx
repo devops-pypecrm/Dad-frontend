@@ -348,8 +348,10 @@ export function KanbanBoard({ opportunities }: KanbanBoardProps) {
                               // label instead of an editable Select, since 'won'/'lost' were
                               // deliberately removed from the selectable options below and a
                               // Select whose current value isn't one of its items renders blank.
-                              <span className="h-6 flex items-center text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-500/5 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 max-w-[145px] truncate capitalize">
-                                {getStatusDetails(opp.leadStatus || (opp.stage === 'closed_won' ? 'won' : 'lost')).label}
+                              <span className={`h-6 flex items-center text-[10px] font-semibold px-2 py-0.5 rounded border max-w-[165px] truncate ${(opp as any).lostApprovalStatus === 'pending' ? 'bg-amber-500/10 text-amber-700 border-amber-500/30' : 'bg-emerald-500/5 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 capitalize'}`}>
+                                {(opp as any).lostApprovalStatus === 'pending'
+                                  ? 'Pending to close as lost'
+                                  : getStatusDetails(opp.leadStatus || (opp.stage === 'closed_won' ? 'won' : 'lost')).label}
                               </span>
                             ) : (() => {
                               // leadStatus is often unset on older deals, and used to fall back to

@@ -76,9 +76,14 @@ export const createOpportunityColumns = (formatCurrency: (amount: number) => str
         }
       }
 
+      if (stage === 'closed_lost' && (opportunity as any).lostApprovalStatus === 'pending') {
+        label = 'Pending to close as lost'
+        variant = "secondary"
+      }
+
       return (
         <div className="flex items-center gap-1.5">
-          <Badge variant={variant} className="capitalize">{label}</Badge>
+          <Badge variant={variant} className={`capitalize ${(opportunity as any).lostApprovalStatus === 'pending' ? 'bg-amber-100 text-amber-800 border-amber-300' : ''}`}>{label}</Badge>
           {stage === 'closed_lost' && opportunity.lostReason && (
             <span title={opportunity.lostReason}>
               <XCircle className="h-3.5 w-3.5 text-destructive shrink-0" aria-label="Lost reason" />
