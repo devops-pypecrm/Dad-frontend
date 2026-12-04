@@ -393,7 +393,7 @@ export default function LeadDetailPage() {
     : [...selectableStatuses, { ...getStatusDetails(lead.status), disabled: true }]
 
   return (
-    <div className={`${V2.page} pb-20 sm:pb-6`}>
+    <div data-tour="lead-detail-main" className={`${V2.page} pb-20 sm:pb-6`}>
       {/* Header */}
       <div className="flex flex-col gap-4">
         <div className="flex items-start gap-3 sm:gap-4">

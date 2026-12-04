@@ -1,10 +1,26 @@
 import axios from 'axios';
 import { API_URL } from '@/config';
+import { handleTourSandboxRequest, isTourSandboxActive } from '@/tour/tourSandbox';
+
+const defaultAdapter = axios.getAdapter(axios.defaults.adapter);
 
 export const api = axios.create({
     baseURL: `${API_URL}/api`,
     withCredentials: true,
     timeout: 60000,
+    adapter: async (config) => {
+        const url = config.url || '';
+        // When Training Sandbox / Product Tour mode is active, serve 100% isolated
+        // in-memory dummy data and block all real CRM reads/writes from hitting the server.
+        if (
+            isTourSandboxActive() &&
+            !url.includes('/auth/me') &&
+            !url.includes('/public/training-videos')
+        ) {
+            return handleTourSandboxRequest(config);
+        }
+        return defaultAdapter(config);
+    },
 });
 
 api.interceptors.request.use(

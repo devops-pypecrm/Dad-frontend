@@ -371,7 +371,7 @@ export default function FollowUpsPage() {
   }
 
   return (
-    <div className="min-h-screen space-y-6 bg-background p-4 font-poppins animate-in fade-in duration-300 sm:p-8">
+    <div data-tour="followups-main" className="min-h-screen space-y-6 bg-background p-4 font-poppins animate-in fade-in duration-300 sm:p-8">
       {/* ── Page Header ── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-border/40">
         <div>

@@ -377,7 +377,7 @@ export function SidebarContent({ isCollapsed, setIsCollapsed }: SidebarProps) {
       </div>
 
       {/* Scrollable Navigation Area */}
-      <nav className="flex-1 overflow-y-auto py-4 px-3 scrollbar-hide overflow-x-hidden">
+      <nav data-tour="sidebar-nav" className="flex-1 overflow-y-auto py-4 px-3 scrollbar-hide overflow-x-hidden">
         <div className="space-y-6">
           {/* Super Admin Section */}
           {userIsSuperAdmin && (

@@ -8,6 +8,7 @@ import { useLeadStatuses } from "@/hooks/useLeadStatuses"
 import { useEntityTotalCount } from "@/hooks/useEntityTotalCount"
 import { Button } from "@/components/ui/button"
 import { KanbanBoard } from "./KanbanBoard"
+import { LostApprovalsPanel } from "@/components/opportunities/LostApprovalsPanel"
 import { OpportunityMobileCard } from "./OpportunityMobileCard"
 import { useCurrency } from "@/contexts/CurrencyContext"
 import { formatIST, toISTDateString } from "@/lib/dateUtils"
@@ -469,7 +470,8 @@ export default function OpportunitiesPage() {
           </div>
         </div>
       ) : (
-        <div className={`flex-1 min-h-0 px-4 sm:px-6 pt-2 pb-20 sm:pb-6 ${viewMode === 'list' ? 'overflow-auto' : 'overflow-hidden'}`}>
+        <div data-tour="opportunities-board" className={`flex-1 min-h-0 px-4 sm:px-6 pt-2 pb-20 sm:pb-6 ${viewMode === 'list' ? 'overflow-auto' : 'overflow-hidden'}`}>
+          <LostApprovalsPanel />
           {viewMode === 'list' ? (
             <>
               {/* Mobile card list (below lg) */}

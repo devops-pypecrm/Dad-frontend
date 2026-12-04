@@ -1083,7 +1083,7 @@ export default function LeadsPage() {
         </div> */}
 
         {/* Header Area */}
-        <div className="space-y-4 sm:px-0">
+        <div data-tour="leads-header" className="space-y-4 sm:px-0">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="min-w-0">
               <h1 className="text-2xl sm:text-3xl font-medium font-poppins text-black capitalize tracking-tight flex items-center gap-2.5">
@@ -1569,7 +1569,7 @@ export default function LeadsPage() {
                   </div>
                 </div>
               ) : (
-                <div className="p-0">
+                <div data-tour="leads-table" className="p-0">
                   <DataTable
                     columns={columns}
                     data={sortedDisplayData as Lead[]}

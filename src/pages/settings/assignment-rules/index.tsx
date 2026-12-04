@@ -142,14 +142,28 @@ export default function AssignmentRulesPage() {
                             <div className="flex gap-2 text-sm text-gray-500">
                               <span>Entity: {rule.entity}</span>
                               <span>•</span>
-                              <span>{rule.criteria.length} conditions</span>
+                              <span>
+                                {rule.criteria.length === 0
+                                  ? 'All leads (no conditions)'
+                                  : `${rule.criteria.length} condition${rule.criteria.length === 1 ? '' : 's'}`}
+                              </span>
                             </div>
                           </div>
                         </div>
                         <div className="flex items-center gap-4">
                           <div className="text-right text-sm">
                             <span className="text-gray-500">Assign to: </span>
-                            <Badge variant="outline">{rule.assignTo.type === 'user' ? 'User' : 'Queue'}</Badge>
+                            <Badge variant="outline">
+                              {rule.distributionType === 'campaign_users'
+                                ? `Round Robin (${rule.assignTo?.users?.length || 0} users)`
+                                : rule.distributionType === 'round_robin_role'
+                                  ? 'Round Robin (Role)'
+                                  : rule.distributionType === 'top_performer'
+                                    ? 'Top Performer'
+                                    : rule.assignTo.type === 'user'
+                                      ? 'User'
+                                      : 'Queue'}
+                            </Badge>
                           </div>
                           <Button variant="ghost" size="icon" onClick={() => handleEdit(rule)}>
                             <Pencil className="h-4 w-4 text-blue-500" />

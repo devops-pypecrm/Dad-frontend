@@ -346,7 +346,7 @@ export default function ProductsPage() {
   ]
 
   return (
-    <div className="flex flex-col gap-5 p-5">
+    <div data-tour="products-main" className="flex flex-col gap-5 p-5">
       {/* Header */}
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div className="flex items-center gap-4 min-w-0">

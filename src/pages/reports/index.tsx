@@ -31,7 +31,7 @@ export default function ReportsPage() {
       </div>
 
       {/* Quick-link sections */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div data-tour="reports-grid" className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <ReportSection icon={Phone} title="Leads" accent="primary">
           <ReportLink to="/leads?view=no-activity-leads" label="No Activity Leads" />
           <ReportLink to="/leads?view=today-leads" label="Today's Leads" />

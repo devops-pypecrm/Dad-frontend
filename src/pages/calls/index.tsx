@@ -203,7 +203,7 @@ export default function CallsPage() {
       </div>
 
       {/* KPI Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+      <div data-tour="calls-kpis" className="grid grid-cols-1 sm:grid-cols-4 gap-4">
         <div className="rounded-[14px] border border-border/60 bg-card p-4 sm:p-5 shadow-xs transition-all hover:border-border">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Total Calls</span>

@@ -74,11 +74,13 @@ export default function DashboardV2() {
         </div>
       </div>
 
-      <QuickStatsBar range={range} branchId={selectedBranchId} />
+      <div data-tour="dashboard-kpis">
+        <QuickStatsBar range={range} branchId={selectedBranchId} />
+      </div>
 
       <LeadHealthAlerts range={range} branchId={selectedBranchId} />
 
-      <div className="bg-card overflow-hidden">
+      <div data-tour="dashboard-calls-stages" className="bg-card overflow-hidden">
         <div className="grid lg:grid-cols-[auto_1fr] divide-y lg:divide-y-0 lg:divide-x divide-border">
           <div className="p-4 sm:p-1 w-fit lg:pr-8 lg:pb-5">
             <CallOverviewCard range={range} branchId={selectedBranchId} />

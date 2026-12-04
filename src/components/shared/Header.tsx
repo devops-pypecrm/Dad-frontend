@@ -67,7 +67,7 @@ export function Header({ className }: { className?: string }) {
   };
 
   return (
-    <header className={cn("sticky top-0 z-30 flex h-16 items-center gap-2 sm:gap-4 bg-transparent px-2 sm:px-4", className)}>
+    <header data-tour="header-actions" className={cn("sticky top-0 z-30 flex h-16 items-center gap-2 sm:gap-4 bg-transparent px-2 sm:px-4", className)}>
 
       <div className="flex-1 min-w-0">
         {/* Search Bar - Hidden on mobile, visible on medium screens and up */}

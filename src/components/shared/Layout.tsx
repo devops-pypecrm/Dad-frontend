@@ -17,8 +17,10 @@ import { triggerAndroidNotification, triggerAndroidLeadSync } from '@/utils/andr
 import { useQueryClient } from '@tanstack/react-query';
 import { requestNotificationPermissions, triggerRichNotification, unlockAudio } from '@/utils/notificationFeedback';
 import { BottomNav } from './BottomNav';
+import { ProductTourProvider, useProductTour } from '@/tour/ProductTourContext';
+import { ProductTourOverlay, TrainingSandboxBanner } from '@/components/training/ProductTourOverlay';
 
-export default function Layout() {
+function LayoutInner() {
   const location = useLocation();
   const navType = useNavigationType();
   const mainRef = useRef<HTMLElement>(null);
@@ -39,6 +41,13 @@ export default function Layout() {
     return saved === 'true';
   });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { isSandboxActive, isGuidedOpen } = useProductTour();
+
+  useEffect(() => {
+    if (isGuidedOpen && collapsed) {
+      setCollapsed(false);
+    }
+  }, [isGuidedOpen, collapsed]);
 
   // Enable real-time product view notifications
   useProductViewNotifications();
@@ -323,6 +332,8 @@ export default function Layout() {
       </div>
 
       <div className="flex-1 flex flex-col overflow-hidden w-full relative">
+        <TrainingSandboxBanner />
+
         {/* Standardized Header Container */}
         <div className="flex items-center gap-2 bg-card border-b border-border px-2 sm:px-4 h-16 shadow-md shadow-black/5 shrink-0 z-20 relative transition-all duration-300">
           <Button
@@ -356,7 +367,7 @@ export default function Layout() {
             <div className={cn(
               isFullWidthPage ? "p-0 h-full" : "px-4 sm:px-0 pt-0 sm:pt-0"
             )}>
-              <ErrorBoundary name="PageContent">
+              <ErrorBoundary key={`${location.pathname}-${isSandboxActive ? 'sandbox' : 'live'}`} name="PageContent">
                 <Outlet />
               </ErrorBoundary>
             </div>
@@ -367,15 +378,30 @@ export default function Layout() {
       {/* Mobile Sticky Navigation */}
       <BottomNav onMenuClick={() => setMobileMenuOpen(true)} />
 
-      <ErrorBoundary name="ViolationAlert">
-        <ViolationAlert />
-      </ErrorBoundary>
+      {!isSandboxActive && (
+        <ErrorBoundary name="ViolationAlert">
+          <ViolationAlert />
+        </ErrorBoundary>
+      )}
       <ErrorBoundary name="CommandCenter">
         <CommandCenter />
       </ErrorBoundary>
-      <ErrorBoundary name="PersistentBroadcastModal">
-        <PersistentBroadcastModal />
+      {!isSandboxActive && (
+        <ErrorBoundary name="PersistentBroadcastModal">
+          <PersistentBroadcastModal />
+        </ErrorBoundary>
+      )}
+      <ErrorBoundary name="ProductTourOverlay">
+        <ProductTourOverlay />
       </ErrorBoundary>
     </div>
+  );
+}
+
+export default function Layout() {
+  return (
+    <ProductTourProvider>
+      <LayoutInner />
+    </ProductTourProvider>
   );
 }

@@ -31,6 +31,9 @@ import {
   Play,
   Circle,
   ArrowUpRight,
+  Compass,
+  FlaskConical,
+  MousePointerClick,
 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -42,6 +45,7 @@ import { api } from '@/services/api';
 import { cn, getUserInfo, isAdmin, isSuperAdmin } from '@/lib/utils';
 import { getYoutubeThumbnail } from '@/lib/youtube';
 import { TrainingAssistantWidget } from '@/components/training/TrainingAssistantWidget';
+import { useProductTour } from '@/tour/ProductTourContext';
 
 interface ApiTrainingVideo {
   id: string;
@@ -76,12 +80,15 @@ type ActiveTab = 'modules' | 'videos' | 'advanced' | 'faq';
 const notComingYet = () =>
   toast.info("Not wired up yet — this is a placeholder for now, coming soon.");
 
+const TOURABLE_MODULE_IDS = new Set(['getting-started', 'leads', 'sales', 'engagement', 'reports']);
+
 const TrainingPage = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab] = useState<ActiveTab>('modules');
   const user = getUserInfo();
   const userIsAdmin = isAdmin(user);
   const userIsSuperAdmin = isSuperAdmin(user);
+  const { startTour, startSandboxOnly, isSandboxActive, exitSandbox } = useProductTour();
 
   // Client-side only "progress" — nothing is persisted to the backend yet.
   // This exists purely so the module-completion UI has something real to
@@ -664,6 +671,55 @@ const TrainingPage = () => {
         </div>
       </div>
 
+      {/* Interactive Product Tour & Isolated Dummy Sandbox Hero */}
+      <div className="relative overflow-hidden rounded-2xl border border-[#9654B5]/25 bg-gradient-to-br from-[#20243A] via-[#2c2250] to-[#1e3226] p-5 sm:p-6 text-white shadow-lg">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div className="space-y-2 max-w-2xl">
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-amber-300">
+              <FlaskConical className="h-3.5 w-3.5" />
+              100% Isolated Dummy Data Sandbox
+            </div>
+            <h2 className="text-lg sm:text-xl font-bold font-poppins tracking-tight flex items-center gap-2">
+              <Compass className="h-5 w-5 text-[#45B83D] shrink-0" />
+              Interactive CRM Product Tour
+            </h2>
+            <p className="text-xs sm:text-sm text-white/80 leading-relaxed">
+              Take a guided, step-by-step spotlight walkthrough across Dashboard, Leads, 360° Timeline, Opportunities Kanban, Follow-ups, Call Recordings, Products, and Reports — powered entirely by safe dummy data completely separated from your live CRM.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <Button
+              type="button"
+              onClick={() => startTour(0)}
+              className="h-10 px-5 rounded-[10px] font-semibold text-xs sm:text-sm bg-[#45B83D] hover:bg-[#3ca635] text-white shadow-lg shadow-black/25 gap-2"
+            >
+              <Play className="h-4 w-4 fill-current" />
+              {isSandboxActive ? 'Restart Guided Tour' : 'Start Guided Tour'}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={startSandboxOnly}
+              className="h-10 px-4 rounded-[10px] font-semibold text-xs sm:text-sm bg-white/10 hover:bg-white/20 text-white border-white/25 hover:text-white gap-2"
+            >
+              <MousePointerClick className="h-4 w-4" />
+              Open Dummy Sandbox Only
+            </Button>
+            {isSandboxActive && (
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={exitSandbox}
+                className="h-10 px-3.5 rounded-[10px] font-semibold text-xs text-rose-300 hover:text-white hover:bg-rose-500/30"
+              >
+                Exit Sandbox
+              </Button>
+            )}
+          </div>
+        </div>
+      </div>
+
       {/* Search */}
       <div className="relative max-w-md">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -792,17 +848,31 @@ const TrainingPage = () => {
                     ))}
                   </div>
 
-                  <Button
-                    variant={isComplete ? 'outline' : 'default'}
-                    size="sm"
-                    className={cn(
-                      'w-full rounded-[8px] h-8 text-xs font-semibold',
-                      !isComplete && 'bg-[hsl(var(--chart-5))] text-white hover:bg-[hsl(var(--chart-5))]/90'
+                  <div className="flex items-center gap-2">
+                    {TOURABLE_MODULE_IDS.has(module.id) && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="flex-1 rounded-[8px] h-8 text-xs font-semibold gap-1.5 border-[#9654B5]/35 text-[#9654B5] hover:bg-[#9654B5]/10 hover:text-[#9654B5]"
+                        onClick={() => startTour(module.id)}
+                      >
+                        <Compass className="h-3.5 w-3.5" />
+                        Tour Section
+                      </Button>
                     )}
-                    onClick={() => toggleModuleComplete(module.id)}
-                  >
-                    {isComplete ? 'Mark as Not Started' : 'Mark as Complete'}
-                  </Button>
+                    <Button
+                      variant={isComplete ? 'outline' : 'default'}
+                      size="sm"
+                      className={cn(
+                        'flex-1 rounded-[8px] h-8 text-xs font-semibold',
+                        !isComplete && 'bg-[hsl(var(--chart-5))] text-white hover:bg-[hsl(var(--chart-5))]/90'
+                      )}
+                      onClick={() => toggleModuleComplete(module.id)}
+                    >
+                      {isComplete ? 'Mark Incomplete' : 'Mark Complete'}
+                    </Button>
+                  </div>
                 </CardContent>
               </Card>
             );

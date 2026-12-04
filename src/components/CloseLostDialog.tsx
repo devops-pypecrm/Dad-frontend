@@ -45,7 +45,8 @@ export function CloseLostDialog({
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["opportunities"] })
-      toast.success("Opportunity marked as Closed Lost")
+      queryClient.invalidateQueries({ queryKey: ["lost-approvals"] })
+      toast.success("Closed Lost submitted for manager approval")
       setLostReason("")
       onOpenChange(false)
       onSuccess?.()

@@ -85,7 +85,7 @@ export function AssignmentRuleDialog({ children, open, onOpenChange, rule }: Ass
       description: "",
       entity: "Lead",
       distributionType: "specific_user",
-      criteria: [{ field: "source", operator: "equals", value: "" }],
+      criteria: [],
       assignTo: { type: 'user', value: '', users: [] },
       priority: 1,
       isActive: true,
@@ -115,7 +115,7 @@ export function AssignmentRuleDialog({ children, open, onOpenChange, rule }: Ass
         description: rule.description,
         entity: rule.entity,
         distributionType: rule.distributionType,
-        criteria: rule.criteria.length ? rule.criteria : [{ field: "source", operator: "equals", value: "" }],
+        criteria: Array.isArray(rule.criteria) ? rule.criteria : [],
         assignTo: rule.assignTo,
         priority: rule.priority,
         isActive: rule.isActive,
@@ -131,7 +131,7 @@ export function AssignmentRuleDialog({ children, open, onOpenChange, rule }: Ass
         description: "",
         entity: "Lead",
         distributionType: "specific_user",
-        criteria: [{ field: "source", operator: "equals", value: "" }],
+        criteria: [],
         assignTo: { type: 'user', value: '', users: [] },
         priority: 1,
         isActive: true,
@@ -175,12 +175,23 @@ export function AssignmentRuleDialog({ children, open, onOpenChange, rule }: Ass
   })
 
   function onSubmit(values: CreateAssignmentRuleData) {
+    // Strip empty condition rows so leaving a condition value blank treats
+    // the rule as unconditional ("match all leads") instead of `field === ""`.
+    const cleanedCriteria = (values.criteria || []).filter(
+      (c) => c && c.field && c.value !== undefined && c.value !== null && String(c.value).trim() !== ""
+    )
+
+    if (values.distributionType === 'campaign_users' && (!values.assignTo?.users || values.assignTo.users.length === 0)) {
+      toast.error("Please select at least one user for round-robin distribution")
+      return
+    }
+
     // Auto-rotation is temporarily disabled platform-wide (caused a
     // notification-spam incident) - force it off on every save regardless
     // of whatever the form's internal state holds, since the checkbox
     // above is now non-interactive but a rule loaded from an existing
     // record could still carry a stale `true`.
-    mutation.mutate({ ...values, enableRotation: false })
+    mutation.mutate({ ...values, criteria: cleanedCriteria, enableRotation: false })
   }
 
   return (
@@ -223,15 +234,21 @@ export function AssignmentRuleDialog({ children, open, onOpenChange, rule }: Ass
                 </Button>
               </div>
               <div className="space-y-2 max-h-[200px] overflow-y-auto p-1">
-                {fields.map((field, index) => (
-                  <CriteriaRow
-                    key={field.id}
-                    index={index}
-                    control={form.control}
-                    remove={remove}
-                    watch={form.watch}
-                  />
-                ))}
+                {fields.length === 0 ? (
+                  <p className="text-xs text-muted-foreground rounded-md border border-dashed px-3 py-2">
+                    No conditions added — all incoming leads will be routed to the selected user(s).
+                  </p>
+                ) : (
+                  fields.map((field, index) => (
+                    <CriteriaRow
+                      key={field.id}
+                      index={index}
+                      control={form.control}
+                      remove={remove}
+                      watch={form.watch}
+                    />
+                  ))
+                )}
               </div>
             </div>
 
@@ -269,7 +286,7 @@ export function AssignmentRuleDialog({ children, open, onOpenChange, rule }: Ass
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Distribution Type</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder="Type" />
@@ -354,7 +371,7 @@ export function AssignmentRuleDialog({ children, open, onOpenChange, rule }: Ass
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Rotation Logic</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <Select onValueChange={field.onChange} value={field.value}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="Select logic" />
@@ -422,7 +439,7 @@ function CriteriaRow({ index, control, remove, watch }: { index: number; control
         name={`criteria.${index}.field`}
         render={({ field }) => (
           <FormItem className="flex-1">
-            <Select onValueChange={field.onChange} defaultValue={field.value}>
+            <Select onValueChange={field.onChange} value={field.value}>
               <FormControl>
                 <SelectTrigger>
                   <SelectValue placeholder="Field" />
@@ -445,7 +462,7 @@ function CriteriaRow({ index, control, remove, watch }: { index: number; control
         name={`criteria.${index}.operator`}
         render={({ field }) => (
           <FormItem className="w-[120px]">
-            <Select onValueChange={field.onChange} defaultValue={field.value}>
+            <Select onValueChange={field.onChange} value={field.value}>
               <FormControl>
                 <SelectTrigger>
                   <SelectValue placeholder="Operator" />
