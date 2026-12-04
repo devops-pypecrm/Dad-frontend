@@ -426,6 +426,8 @@ export default function LeadsPage() {
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
   const [searchTerm, setSearchTerm] = useState("");
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
+  const [notesSearchTerm, setNotesSearchTerm] = useState("");
+  const [debouncedNotesSearchTerm, setDebouncedNotesSearchTerm] = useState("");
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -433,6 +435,13 @@ export default function LeadsPage() {
     }, 500);
     return () => clearTimeout(timer);
   }, [searchTerm]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedNotesSearchTerm(notesSearchTerm);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [notesSearchTerm]);
 
   const [isBulkAssignDialogOpen, setIsBulkAssignDialogOpen] = useState(false);
   const [isBulkStatusDialogOpen, setIsBulkStatusDialogOpen] = useState(false);
@@ -559,10 +568,11 @@ export default function LeadsPage() {
   // --- Data Fetching ---
   // 1. Leads
   const { data: leadData, isLoading: leadsLoading, isFetching: leadsFetching } = useQuery({
-    queryKey: ['leads', 'all', currentOwner, currentBranch, currentSource, currentCampaign, currentStatus, backendDateFilter, debouncedSearchTerm],
+    queryKey: ['leads', 'all', currentOwner, currentBranch, currentSource, currentCampaign, currentStatus, backendDateFilter, debouncedSearchTerm, debouncedNotesSearchTerm],
     queryFn: () => getLeads({
       pageSize: 1000,
       search: debouncedSearchTerm || undefined,
+      notesSearch: debouncedNotesSearchTerm || undefined,
       assignedTo: currentOwner === 'all' ? undefined : currentOwner,
       branchId: currentBranch === 'all' ? undefined : currentBranch,
       source: currentSource === 'all' ? undefined : currentSource,
@@ -1579,16 +1589,36 @@ export default function LeadsPage() {
                     resultsLabel="leads"
                     totalCount={leadsTotalCount}
                     toolbarExtra={
-                      <Button
-                        variant="outline"
-                        onClick={openExportDialog}
-                        disabled={totalFilteredLeads === 0}
-                        className="h-11 px-4 gap-2 rounded-[10px] border-border shrink-0 font-semibold text-sm"
-                        title="Export to Excel"
-                      >
-                        <Download className="h-4 w-4" />
-                        Export
-                      </Button>
+                      <div className="flex items-center gap-2">
+                        <div className="relative w-56">
+                          <Input
+                            value={notesSearchTerm}
+                            onChange={(e) => setNotesSearchTerm(e.target.value)}
+                            placeholder="Search notes..."
+                            className="h-11 rounded-[10px] border-border text-sm pr-8"
+                          />
+                          {notesSearchTerm && (
+                            <button
+                              type="button"
+                              onClick={() => setNotesSearchTerm("")}
+                              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground text-xs"
+                              title="Clear notes search"
+                            >
+                              ✕
+                            </button>
+                          )}
+                        </div>
+                        <Button
+                          variant="outline"
+                          onClick={openExportDialog}
+                          disabled={totalFilteredLeads === 0}
+                          className="h-11 px-4 gap-2 rounded-[10px] border-border shrink-0 font-semibold text-sm"
+                          title="Export to Excel"
+                        >
+                          <Download className="h-4 w-4" />
+                          Export
+                        </Button>
+                      </div>
                     }
                     mobileCardRender={(lead) => <LeadCard lead={lead} />}
                     initialPageSize={50}

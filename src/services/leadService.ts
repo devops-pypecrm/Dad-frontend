@@ -75,6 +75,7 @@ export interface LeadQueryParams {
     campaignId?: string;
     assignedTo?: string;
     search?: string;
+    notesSearch?: string;
     page?: number;
     pageSize?: number;
     limit?: number;
