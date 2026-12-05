@@ -76,12 +76,12 @@ export default function EventTypesPage() {
     setForm({ ...form, [k]: e.target.value === "" ? "" : Number(e.target.value) });
 
   return (
-    <div className="min-h-screen space-y-6 bg-background p-4 font-poppins animate-in fade-in duration-300 sm:p-8">
+    <div className="bg-white min-h-screen space-y-6 sm:space-y-8 animate-in fade-in duration-500 font-poppins p-4 sm:p-6">
       <SchedulingHeader title="Event Types" subtitle="Meetings people can book with you. Share the link and they pick a time."
-        action={<Button onClick={() => openEdit("new")} className="gap-1.5"><Plus className="h-4 w-4" />New event type</Button>} />
+        action={<Button onClick={() => openEdit("new")} className="gap-1.5 rounded-[10px] bg-[hsl(var(--chart-5))] hover:bg-[hsl(var(--chart-5))]/90 text-white"><Plus className="h-4 w-4" />New event type</Button>} />
 
       {profile.data && (
-        <div className="rounded-[1rem] border border-border/60 bg-card p-4 flex flex-wrap items-center gap-3 justify-between">
+        <div className="rounded-[10px] border border-border/60 bg-card p-4 flex flex-wrap items-center gap-3 justify-between">
           <div className="min-w-0">
             <p className="text-xs text-muted-foreground">Your booking page</p>
             <p className="text-sm font-medium truncate">{bookingPageUrl(profile.data.slug)}</p>
@@ -93,7 +93,7 @@ export default function EventTypesPage() {
         </div>
       )}
 
-      <div className="rounded-[1rem] border border-border/60 bg-card p-4 flex flex-wrap items-center gap-3 justify-between">
+      <div className="rounded-[10px] border border-border/60 bg-card p-4 flex flex-wrap items-center gap-3 justify-between">
         <div className="flex items-center gap-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-muted"><Video className="h-5 w-5 text-muted-foreground" /></div>
           <div>
@@ -113,14 +113,14 @@ export default function EventTypesPage() {
       </div>
 
       {types.isLoading ? <p className="text-sm text-muted-foreground">Loading…</p> : (types.data?.length ?? 0) === 0 ? (
-        <div className="rounded-[1rem] border border-dashed border-border p-10 text-center">
+        <div className="rounded-[10px] border border-dashed border-border p-10 text-center">
           <p className="text-sm text-muted-foreground mb-3">No event types yet. Create one, for example a 30 minute intro call.</p>
           <Button onClick={() => openEdit("new")}>Create event type</Button>
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {types.data!.map((t) => (
-            <div key={t.id} className="rounded-[1rem] border border-border/60 bg-card overflow-hidden" style={{ borderTop: `4px solid ${t.color}` }}>
+            <div key={t.id} className="rounded-[10px] border border-border/60 bg-card overflow-hidden" style={{ borderTop: `4px solid ${t.color}` }}>
               <div className="p-4 space-y-2">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">

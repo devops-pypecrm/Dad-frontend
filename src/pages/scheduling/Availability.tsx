@@ -39,7 +39,7 @@ function AvailabilityForm({ data }: { data: SchedulingProfile }) {
   const timezones: string[] = intl.supportedValuesOf ? intl.supportedValuesOf("timeZone") : [tz];
 
   return (
-    <div className="min-h-screen space-y-6 bg-background p-4 font-poppins animate-in fade-in duration-300 sm:p-8">
+    <div className="bg-white min-h-screen space-y-6 sm:space-y-8 animate-in fade-in duration-500 font-poppins p-4 sm:p-6">
       <SchedulingHeader title="Availability" subtitle="Set the hours people can book you."
         action={<Button onClick={() => save.mutate()} disabled={save.isPending}>Save changes</Button>} />
 
@@ -58,7 +58,7 @@ function AvailabilityForm({ data }: { data: SchedulingProfile }) {
         </div>
       </div>
 
-      <div className="rounded-[1rem] border border-border/60 bg-card divide-y divide-border/50 max-w-3xl">
+      <div className="rounded-[10px] border border-border/60 bg-card divide-y divide-border/50 max-w-3xl">
         {DAYS.map(({ k, n }) => {
           const ivs = weekly[k] || [];
           const on = ivs.length > 0;

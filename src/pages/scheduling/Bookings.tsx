@@ -24,7 +24,7 @@ export default function BookingsPage() {
   });
 
   return (
-    <div className="min-h-screen space-y-6 bg-background p-4 font-poppins animate-in fade-in duration-300 sm:p-8">
+    <div className="bg-white min-h-screen space-y-6 sm:space-y-8 animate-in fade-in duration-500 font-poppins p-4 sm:p-6">
       <SchedulingHeader title="Bookings" subtitle="Meetings people booked through your links." />
       <Tabs value={scope} onValueChange={(v) => setScope(v as Scope)}>
         <TabsList>
@@ -35,11 +35,11 @@ export default function BookingsPage() {
       </Tabs>
 
       {isLoading ? <p className="text-sm text-muted-foreground">Loading…</p> : (data?.length ?? 0) === 0 ? (
-        <div className="rounded-[1rem] border border-dashed border-border p-10 text-center text-sm text-muted-foreground">Nothing here yet.</div>
+        <div className="rounded-[10px] border border-dashed border-border p-10 text-center text-sm text-muted-foreground">Nothing here yet.</div>
       ) : (
         <div className="space-y-3 max-w-4xl">
           {data!.map((b) => (
-            <div key={b.id} className="rounded-[1rem] border border-border/60 bg-card p-4 flex flex-wrap items-center gap-4 justify-between" style={{ borderLeft: `4px solid ${b.eventType.color}` }}>
+            <div key={b.id} className="rounded-[10px] border border-border/60 bg-card p-4 flex flex-wrap items-center gap-4 justify-between" style={{ borderLeft: `4px solid ${b.eventType.color}` }}>
               <div className="min-w-0">
                 <p className="font-semibold">{b.inviteeName} <span className="font-normal text-muted-foreground text-sm">· {b.eventType.title}</span></p>
                 <p className="text-sm">{fmt(b.startTime)}</p>

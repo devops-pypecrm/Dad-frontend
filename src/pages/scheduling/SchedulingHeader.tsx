@@ -1,14 +1,17 @@
 import type { ReactNode } from "react";
+import { CalendarClock } from "lucide-react";
 
 export default function SchedulingHeader({ title, subtitle, action }: { title: string; subtitle: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-border/40">
-      <div>
-        <div className="flex items-center gap-2">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-muted text-lg leading-none">🗓️</div>
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">{title}</h1>
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="flex items-start gap-3">
+        <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[hsl(var(--chart-5))]/10">
+          <CalendarClock strokeWidth={1.5} className="h-5 w-5 text-[hsl(var(--chart-5))]" />
         </div>
-        <p className="text-gray-500 text-xs sm:text-sm mt-1 ml-11 hidden sm:block">{subtitle}</p>
+        <div>
+          <h1 className="text-xl sm:text-3xl font-medium font-poppins tracking-tight text-foreground">{title}</h1>
+          <p className="text-gray-600 tracking-tight font-poppins mt-0.5 text-[12px] sm:text-[14px] opacity-80">{subtitle}</p>
+        </div>
       </div>
       {action}
     </div>
