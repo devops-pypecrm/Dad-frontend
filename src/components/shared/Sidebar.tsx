@@ -75,6 +75,11 @@ import { api } from "@/services/api";
 import { clearAndroidToken } from "@/utils/androidBridge";
 import { useSocket } from "@/contexts/useSocket";
 
+// Emoji icon so the scheduling section stands apart from the line icons
+const SchedulingEmoji = ({ className }: { className?: string }) => (
+  <span className={cn("inline-flex items-center justify-center text-[13px] leading-none", className)} aria-hidden>🗓️</span>
+);
+
 const menuGroups = [
   {
     title: "Overview",
@@ -168,6 +173,14 @@ const menuGroups = [
       // { title: "Goals", href: "/goals", icon: Trophy, role: "org_admin" },
       { title: "Reports", href: "/reports", icon: FileText },
       // { title: "AI Writer", href: "/ai-writer", icon: Sparkles, role: "org_admin" },
+    ]
+  },
+  {
+    title: "Scheduling",
+    items: [
+      { title: "Event Types", href: "/scheduling/event-types", icon: SchedulingEmoji, role: undefined },
+      { title: "Availability", href: "/scheduling/availability", icon: SchedulingEmoji, role: undefined },
+      { title: "Bookings", href: "/scheduling/bookings", icon: SchedulingEmoji, role: undefined },
     ]
   },
   {
