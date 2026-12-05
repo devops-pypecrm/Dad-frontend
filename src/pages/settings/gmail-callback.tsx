@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom"
 import { Loader2, CheckCircle2, XCircle } from "lucide-react"
 import { toast } from "sonner"
 import { connectGmail } from "@/services/gmailService"
+import { connectGoogleScheduling } from "@/services/schedulingService"
 
 export default function GmailCallbackPage() {
   const [searchParams] = useSearchParams()
@@ -27,17 +28,21 @@ export default function GmailCallbackPage() {
       return
     }
 
+    // Google Calendar / Meet (Scheduling) uses the same redirect URI and is tagged with state=gcal
+    const isCalendar = searchParams.get('state') === 'gcal'
+    const label = isCalendar ? 'Google Calendar' : 'Gmail'
+
     // Exchange code for tokens
-    connectGmail(code)
+    ;(isCalendar ? connectGoogleScheduling(code) : connectGmail(code))
       .then(() => {
         setStatus('success')
-        toast.success('Gmail connected successfully!')
-        setTimeout(() => navigate('/settings/integrations'), 1500)
+        toast.success(`${label} connected successfully!`)
+        setTimeout(() => navigate(isCalendar ? '/scheduling/event-types' : '/settings/integrations'), 1500)
       })
       .catch(() => {
         setStatus('error')
-        toast.error('Failed to connect Gmail. Please try again.')
-        setTimeout(() => navigate('/settings/integrations'), 2000)
+        toast.error(`Failed to connect ${label}. Please try again.`)
+        setTimeout(() => navigate(isCalendar ? '/scheduling/event-types' : '/settings/integrations'), 2000)
       })
   }, [searchParams, navigate])
 

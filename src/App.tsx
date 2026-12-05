@@ -160,6 +160,12 @@ const BulkImportSettingsPage = lazy(() => import('./pages/settings/bulk-import')
 const BillingSettingsPage = lazy(() => import('./pages/settings/Billing'));
 const AuditLogsPage = lazy(() => import('./pages/settings/audit-logs'));
 const DeveloperSettingsPage = lazy(() => import('./pages/settings/developer'));
+const SchedulingEventTypesPage = lazy(() => import('./pages/scheduling/EventTypes'));
+const SchedulingAvailabilityPage = lazy(() => import('./pages/scheduling/Availability'));
+const SchedulingBookingsPage = lazy(() => import('./pages/scheduling/Bookings'));
+const PublicHostPage = lazy(() => import('./pages/scheduling/PublicBooking').then((m) => ({ default: m.PublicHostPage })));
+const PublicEventPage = lazy(() => import('./pages/scheduling/PublicBooking').then((m) => ({ default: m.PublicEventPage })));
+const ManageBookingPage = lazy(() => import('./pages/scheduling/ManageBooking'));
 const GmailCallbackPage = lazy(() => import('./pages/settings/gmail-callback'));
 const GoogleAdsCallbackPage = lazy(() => import('./pages/settings/google-ads-callback'));
 const LeadStatusesSettingsPage = lazy(() => import('./pages/settings/lead-statuses'));
@@ -415,6 +421,10 @@ function AppContent() {
 
       <Route element={<Layout />}>
        <Route path="/dashboard" element={<DashboardV2 />} />
+       <Route path="/scheduling" element={<Navigate to="/scheduling/event-types" replace />} />
+       <Route path="/scheduling/event-types" element={<SchedulingEventTypesPage />} />
+       <Route path="/scheduling/availability" element={<SchedulingAvailabilityPage />} />
+       <Route path="/scheduling/bookings" element={<SchedulingBookingsPage />} />
        <Route path="/old-dashboard" element={<Dashboard />} />
        <Route path="/trends/user" element={<UserTrendPage />} />
        <Route path="/trends/business" element={<BusinessTrendPage />} />
@@ -593,6 +603,9 @@ function AppContent() {
       <Route path="/data-deletion" element={<DataDeletion />} />
       <Route path="/shared-product/:slug" element={<SharedProductPage />} />
       <Route path="/forms/:id" element={<WebFormView />} />
+      <Route path="/book/:hostSlug" element={<PublicHostPage />} />
+      <Route path="/book/:hostSlug/:eventSlug" element={<PublicEventPage />} />
+      <Route path="/booking/:token" element={<ManageBookingPage />} />
       <Route path="/daily-summary/:token" element={<DailySummaryView />} />
       {/* Deliberately NOT wrapped in PublicRoute - a logged-in user visiting
           "/" directly (e.g. bookmarked it, or just typed the domain) should
