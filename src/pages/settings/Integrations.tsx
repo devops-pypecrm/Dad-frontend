@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { Settings, CheckCircle2, Unplug, Plug, ExternalLink, Instagram as InstagramIcon } from "lucide-react";
+import { Settings, CheckCircle2, Unplug, Plug, ExternalLink, Instagram as InstagramIcon, PhoneCall } from "lucide-react";
 import {
   FacebookLogo,
   WhatsAppLogo,
@@ -231,6 +231,17 @@ export default function IntegrationsPage() {
       hasSettings: true,
       settingsType: 'gallabox' as const,
       isPlaceholder: false
+    },
+    {
+      id: 'bonvoice',
+      name: 'Bonvoice',
+      description: 'Call leads from the CRM through your own Bonvoice account. Talk time and recordings are saved on the lead.',
+      icon: PhoneCall,
+      iconColor: 'text-emerald-600',
+      connected: !!integrations.bonvoice?.connected,
+      actionLabel: integrations.bonvoice?.connected ? 'Manage' : 'Set up',
+      isPlaceholder: false,
+      link: '/settings/bonvoice'
     },
     {
       id: 'zapier',

@@ -151,6 +151,7 @@ const DailyReportPage = lazy(() => import('./pages/reports/DailyReport'));
 const LeadDistributionReportPage = lazy(() => import('./pages/reports/LeadDistribution'));
 const SourceRoiReportPage = lazy(() => import('./pages/reports/SourceRoiReport'));
 const IntegrationsSettingsPage = lazy(() => import('./pages/settings/Integrations'));
+const BonvoiceSettingsPage = lazy(() => import('./pages/settings/Bonvoice'));
 const PipelinesSettingsPage = lazy(() => import('./pages/settings/pipelines'));
 const NotificationsSettingsPage = lazy(() => import('./pages/settings/notifications'));
 const NotificationsPage = lazy(() => import('./pages/notifications'));
@@ -568,6 +569,7 @@ function AppContent() {
        <Route path="/settings/lead-scoring" element={<LeadScoringSettingsPage />} />
        <Route path="/settings/assignment-rules" element={<AssignmentRulesPage />} />
        <Route path="/settings/integrations" element={<IntegrationsSettingsPage />} />
+       <Route path="/settings/bonvoice" element={<BonvoiceSettingsPage />} />
        <Route path="/settings/notifications" element={<NotificationsSettingsPage />} />
        <Route path="/settings/lead-statuses" element={<LeadStatusesSettingsPage />} />
        <Route path="/settings/gmail-callback" element={<GmailCallbackPage />} />

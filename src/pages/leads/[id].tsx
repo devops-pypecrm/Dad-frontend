@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useLeadStatuses } from "@/hooks/useLeadStatuses"
 import { LogCallDialog } from "@/components/LogCallDialog"
+import { BonvoiceCallButton } from "@/components/bonvoice/BonvoiceCallButton"
 import { ConvertLeadDialog } from "@/components/ConvertLeadDialog"
 import { EditLeadDialog } from "@/components/shared/EditLeadDialog"
 import { CreateTaskDialog } from "@/components/CreateTaskDialog"
@@ -624,6 +625,7 @@ export default function LeadDetailPage() {
                     >
                       <Phone className="h-3 w-3" />
                     </Button>
+                    <BonvoiceCallButton leadId={lead.id} phone={lead.phone} />
                   </span>
                 </div>
               )}
@@ -642,6 +644,7 @@ export default function LeadDetailPage() {
                     >
                       <Phone className="h-3 w-3" />
                     </Button>
+                    <BonvoiceCallButton leadId={lead.id} phone={lead.secondaryPhone} />
                   </span>
                 </div>
               )}
