@@ -63,6 +63,7 @@ export default function IntegrationsPage() {
   // WhatsApp numbers live in the relational account table (single source of truth for the WhatsApp hub).
   const whatsAppEnabled = useWhatsAppEnabled();
   const instagramEnabled = useFeatureEnabled('instagram');
+  const bonvoiceEnabled = useFeatureEnabled('bonvoice');
   const { data: igConn } = useInstagramConnection(instagramEnabled);
   const { data: waAccounts = [] } = useQuery({ queryKey: ['whatsapp-accounts'], queryFn: whatsAppAccountService.getWhatsAppAccounts, enabled: whatsAppEnabled });
 
@@ -241,7 +242,7 @@ export default function IntegrationsPage() {
       connected: !!integrations.bonvoice?.connected,
       actionLabel: integrations.bonvoice?.connected ? 'Manage' : 'Set up',
       isPlaceholder: false,
-      link: '/settings/bonvoice'
+      link: '/bonvoice/setup'
     },
     {
       id: 'zapier',
@@ -270,6 +271,7 @@ export default function IntegrationsPage() {
   const filteredIntegrations = INTEGRATION_LIST
     .filter(item => whatsAppEnabled || (item.id !== 'whatsapp' && item.id !== 'gallabox'))
     .filter(item => instagramEnabled || item.id !== 'instagram')
+    .filter(item => bonvoiceEnabled || item.id !== 'bonvoice')
     .filter(item => item.name.toLowerCase().includes(searchTerm.toLowerCase()));
 
   const connectedCount = filteredIntegrations.filter(i => i.connected).length;

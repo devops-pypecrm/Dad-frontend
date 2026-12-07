@@ -1,8 +1,7 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ArrowLeft, CheckCircle2, Copy, PhoneCall, Users, Webhook, XCircle } from "lucide-react";
+import { CheckCircle2, Copy, PhoneCall, Users, Webhook, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -47,7 +46,6 @@ function AgentRow({ agent }: { agent: BonvoiceAgent }) {
 }
 
 export default function BonvoiceSettingsPage() {
-  const navigate = useNavigate();
   const qc = useQueryClient();
   const config = useQuery({ queryKey: ["bonvoice-config"], queryFn: getBonvoiceConfig });
   const agents = useQuery({ queryKey: ["bonvoice-agents"], queryFn: getBonvoiceAgents, enabled: !!config.data?.configured });
@@ -92,9 +90,6 @@ export default function BonvoiceSettingsPage() {
   return (
     <div className="bg-white min-h-screen space-y-6 sm:space-y-8 animate-in fade-in duration-500 font-poppins p-4 sm:p-6">
       <div className="flex items-start gap-3">
-        <button onClick={() => navigate("/settings/integrations")} className="mt-1 h-8 w-8 rounded-[10px] border border-border flex items-center justify-center hover:bg-[hsl(var(--chart-5))]/5 hover:text-[hsl(var(--chart-5))] transition-colors">
-          <ArrowLeft className="h-4 w-4" />
-        </button>
         <div>
           <h1 className="text-xl sm:text-3xl font-medium tracking-tight text-foreground flex items-center gap-2">
             <PhoneCall strokeWidth={1.5} className="h-6 w-6 text-[hsl(var(--chart-5))]" /> Bonvoice

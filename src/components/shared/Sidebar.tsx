@@ -153,6 +153,13 @@ const menuGroups = [
     ]
   },
   {
+    title: "Bonvoice",
+    items: [
+      { title: "Call Log", href: "/bonvoice/calls", icon: PhoneCall },
+      { title: "Bonvoice Setup", href: "/bonvoice/setup", icon: Wrench, role: "admin" },
+    ]
+  },
+  {
     title: "Field Force",
     items: [
       { title: "Field Operations", href: "/field-force", icon: MapPin },
@@ -355,7 +362,7 @@ export function SidebarContent({ isCollapsed, setIsCollapsed }: SidebarProps) {
 
   const orgEnabledFeatures: string[] = Array.isArray(user?.organisation?.enabledFeatures) ? user.organisation.enabledFeatures : [];
 
-  const filteredGroups = userIsSuperAdmin ? [] : menuGroups.filter(g => (g.title !== 'WhatsApp' || whatsAppEnabled) && (g.title !== 'Instagram' || instagramEnabled) && (g.title !== 'Happilee' || orgEnabledFeatures.includes('happilee')) && (g.title !== 'AI' || aiEnabled)).map(group => ({
+  const filteredGroups = userIsSuperAdmin ? [] : menuGroups.filter(g => (g.title !== 'WhatsApp' || whatsAppEnabled) && (g.title !== 'Instagram' || instagramEnabled) && (g.title !== 'Happilee' || orgEnabledFeatures.includes('happilee')) && (g.title !== 'Bonvoice' || orgEnabledFeatures.includes('bonvoice')) && (g.title !== 'AI' || aiEnabled)).map(group => ({
     ...group,
     items: group.items.filter(item => {
       if (item.title === 'Settings') return canAccessSettings(user);

@@ -35,3 +35,28 @@ export const saveBonvoiceAgent = async (userId: string, agentNumber: string) =>
   (await api.put(`${BASE}/agents/${userId}`, { agentNumber })).data;
 export const startBonvoiceCall = async (body: { leadId?: string; contactId?: string; phone?: string }) =>
   (await api.post<{ message: string; interactionId: string }>(`${BASE}/call`, body)).data;
+
+export interface BonvoiceCall {
+  id: string;
+  date: string;
+  direction: "inbound" | "outbound";
+  callStatus: string | null;
+  duration: number | null;
+  hardwareDuration: number | null;
+  phoneNumber: string | null;
+  recordingUrl: string | null;
+  description: string | null;
+  lead: { id: string; firstName: string; lastName?: string | null } | null;
+  createdBy: { id: string; firstName: string; lastName?: string | null } | null;
+}
+
+export interface BonvoiceCallsResponse {
+  items: BonvoiceCall[];
+  total: number;
+  page: number;
+  limit: number;
+  summary: { total: number; connected: number; notConnected: number; inProgress: number; inbound: number; talkSeconds: number };
+}
+
+export const getBonvoiceCalls = async (params: { startDate?: string; endDate?: string; page?: number; limit?: number }) =>
+  (await api.get<BonvoiceCallsResponse>(`${BASE}/calls`, { params })).data;
