@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { ArrowUp, BrainCircuit, RotateCcw, User } from "lucide-react";
 import { askAi } from "@/services/aiInsightsService";
 import { cn } from "@/lib/utils";
@@ -12,8 +14,8 @@ const SUGGESTIONS = [
   "Which staff member has the best conversion this month?",
   "Which leads should we follow up today?",
   "Why did conversions drop compared to last period?",
-  "Which lead source gives the best results?",
-  "Which deals are stuck and what should we do?",
+  "Who is not giving return on the paid leads I gave them?",
+  "Which campaign has the lowest cost per lead and best ROI?",
   "Summarise this period in 5 points for a team meeting",
 ];
 
@@ -55,7 +57,7 @@ export default function ChatPage() {
               <BrainCircuit className="h-7 w-7 text-white" strokeWidth={1.5} />
             </div>
             <p className="text-lg text-white">What would you like to know?</p>
-            <p className="mt-1 max-w-md text-sm text-slate-400">I can see your leads, deals, calls, follow-ups and team numbers. Try one of these:</p>
+            <p className="mt-1 max-w-md text-sm text-slate-400">I can look up your leads, deals, calls, follow-ups, team numbers and ad spend. Try one of these:</p>
             <div className="mt-5 grid w-full max-w-2xl gap-2 sm:grid-cols-2">
               {SUGGESTIONS.map((s) => (
                 <button key={s} onClick={() => send(s)} className="rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5 text-left text-[13px] text-slate-300 transition hover:border-violet-400/40 hover:bg-violet-500/10 hover:text-white">{s}</button>
@@ -71,7 +73,11 @@ export default function ChatPage() {
             </div>
             <div className={cn("max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed",
               m.role === "user" ? "bg-violet-600/30 text-white" : "border border-white/10 bg-white/[0.04] text-slate-200")}>
-              <p className="whitespace-pre-wrap">{m.content}</p>
+              {m.role === "user" ? <p className="whitespace-pre-wrap">{m.content}</p> : (
+                <div className="space-y-2 [&_li]:ml-4 [&_ol]:list-decimal [&_strong]:font-semibold [&_strong]:text-white [&_table]:w-full [&_table]:text-[12px] [&_td]:border-b [&_td]:border-white/5 [&_td]:px-2 [&_td]:py-1 [&_th]:border-b [&_th]:border-white/15 [&_th]:px-2 [&_th]:py-1 [&_th]:text-left [&_th]:font-medium [&_th]:text-slate-300 [&_ul]:list-disc">
+                  <div className="overflow-x-auto"><ReactMarkdown remarkPlugins={[remarkGfm]}>{m.content}</ReactMarkdown></div>
+                </div>
+              )}
               {m.role === "assistant" && m.via && <p className="mt-1.5 text-[10px] text-slate-500">via {m.via}</p>}
             </div>
           </div>
