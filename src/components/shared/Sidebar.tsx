@@ -67,6 +67,12 @@ import {
   Wrench,
   MessageSquare,
   CalendarClock,
+  BrainCircuit,
+  UsersRound as TeamIcon,
+  Workflow,
+  HeartPulse,
+  MessagesSquare,
+  SlidersHorizontal,
 } from "lucide-react";
 import { WhatsAppLogo } from "@/components/icons/BrandLogos";
 import Logo from "./Logo";
@@ -86,6 +92,17 @@ const menuGroups = [
     items: [
       { title: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
       // { title: "Analytics", href: "/analytics", icon: PieChart, role: "org_admin" },
+    ]
+  },
+  {
+    title: "AI Insights",
+    items: [
+      { title: "Insights Overview", href: "/ai-insights/overview", icon: BrainCircuit, role: "admin" },
+      { title: "Team Performance", href: "/ai-insights/team", icon: TeamIcon, role: "admin" },
+      { title: "Pipeline & Leads", href: "/ai-insights/pipeline", icon: Workflow, role: "admin" },
+      { title: "Customer Feedback", href: "/ai-insights/feedback", icon: HeartPulse, role: "admin" },
+      { title: "Ask AI", href: "/ai-insights/chat", icon: MessagesSquare, role: "admin" },
+      { title: "AI Settings", href: "/ai-insights/settings", icon: SlidersHorizontal, role: "admin" },
     ]
   },
   {
@@ -362,7 +379,7 @@ export function SidebarContent({ isCollapsed, setIsCollapsed }: SidebarProps) {
 
   const orgEnabledFeatures: string[] = Array.isArray(user?.organisation?.enabledFeatures) ? user.organisation.enabledFeatures : [];
 
-  const filteredGroups = userIsSuperAdmin ? [] : menuGroups.filter(g => (g.title !== 'WhatsApp' || whatsAppEnabled) && (g.title !== 'Instagram' || instagramEnabled) && (g.title !== 'Happilee' || orgEnabledFeatures.includes('happilee')) && (g.title !== 'Bonvoice' || orgEnabledFeatures.includes('bonvoice')) && (g.title !== 'AI' || aiEnabled)).map(group => ({
+  const filteredGroups = userIsSuperAdmin ? [] : menuGroups.filter(g => (g.title !== 'WhatsApp' || whatsAppEnabled) && (g.title !== 'Instagram' || instagramEnabled) && (g.title !== 'Happilee' || orgEnabledFeatures.includes('happilee')) && (g.title !== 'Bonvoice' || orgEnabledFeatures.includes('bonvoice')) && (g.title !== 'AI Insights' || orgEnabledFeatures.includes('ai_insights')) && (g.title !== 'AI' || aiEnabled)).map(group => ({
     ...group,
     items: group.items.filter(item => {
       if (item.title === 'Settings') return canAccessSettings(user);

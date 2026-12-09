@@ -154,6 +154,14 @@ const IntegrationsSettingsPage = lazy(() => import('./pages/settings/Integration
 const BonvoiceSetupPage = lazy(() => import('./pages/bonvoice/Setup'));
 const BonvoiceCallLogPage = lazy(() => import('./pages/bonvoice/CallLog'));
 import { BonvoiceFeatureRoute } from './components/bonvoice/BonvoiceFeatureRoute';
+import { AiInsightsFeatureRoute } from './components/ai-insights/AiInsightsFeatureRoute';
+const AiInsightsLayout = lazy(() => import('./pages/ai-insights/kit').then(m => ({ default: m.AiInsightsLayout })));
+const AiInsightsOverview = lazy(() => import('./pages/ai-insights/Overview'));
+const AiInsightsTeam = lazy(() => import('./pages/ai-insights/Team'));
+const AiInsightsPipeline = lazy(() => import('./pages/ai-insights/Pipeline'));
+const AiInsightsFeedback = lazy(() => import('./pages/ai-insights/Feedback'));
+const AiInsightsChat = lazy(() => import('./pages/ai-insights/Chat'));
+const AiInsightsSettings = lazy(() => import('./pages/ai-insights/Settings'));
 const PipelinesSettingsPage = lazy(() => import('./pages/settings/pipelines'));
 const NotificationsSettingsPage = lazy(() => import('./pages/settings/notifications'));
 const NotificationsPage = lazy(() => import('./pages/notifications'));
@@ -462,6 +470,17 @@ function AppContent() {
        <Route path="/marketing/whatsapp/flows" element={<Navigate to="/whatsapp/chatbot" replace />} />
        <Route path="/marketing/whatsapp/flows/:id" element={<LegacyFlowRedirect />} />
        {/* <Route path="/communications" element={<CommunicationsPage />} /> */}
+       <Route element={<AiInsightsFeatureRoute />}>
+         <Route path="/ai-insights" element={<AiInsightsLayout />}>
+           <Route index element={<Navigate to="overview" replace />} />
+           <Route path="overview" element={<AiInsightsOverview />} />
+           <Route path="team" element={<AiInsightsTeam />} />
+           <Route path="pipeline" element={<AiInsightsPipeline />} />
+           <Route path="feedback" element={<AiInsightsFeedback />} />
+           <Route path="chat" element={<AiInsightsChat />} />
+           <Route path="settings" element={<AiInsightsSettings />} />
+         </Route>
+       </Route>
        <Route element={<BonvoiceFeatureRoute />}>
          <Route path="/bonvoice" element={<Navigate to="/bonvoice/calls" replace />} />
          <Route path="/bonvoice/calls" element={<BonvoiceCallLogPage />} />

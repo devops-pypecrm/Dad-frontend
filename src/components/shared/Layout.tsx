@@ -25,6 +25,8 @@ function LayoutInner() {
   const navType = useNavigationType();
   const mainRef = useRef<HTMLElement>(null);
   const isDashboard = location.pathname === '/dashboard';
+  // AI Insights draws its own dark full-bleed canvas
+  const isAiWorld = location.pathname.startsWith('/ai-insights');
   const isFullWidthPage = location.pathname.startsWith('/automation/workflows') ||
     location.pathname.startsWith('/workflows') ||
     location.pathname === '/whatsapp/inbox' ||
@@ -358,6 +360,7 @@ function LayoutInner() {
           ref={mainRef as any}
           className={cn(
           "flex-1 bg-background/50 safe-bottom",
+          isAiWorld && "bg-[#060914]",
           isFullWidthPage ? "overflow-hidden flex flex-col" : "overflow-y-auto overflow-x-hidden scrollbar-thin"
         )}>
           <div className={cn(
@@ -365,7 +368,7 @@ function LayoutInner() {
             isFullWidthPage ? "h-full" : "pb-24 lg:pb-8"
           )}>
             <div className={cn(
-              isFullWidthPage ? "p-0 h-full" : "px-4 sm:px-0 pt-0 sm:pt-0"
+              isFullWidthPage ? "p-0 h-full" : isAiWorld ? "p-0" : "px-4 sm:px-0 pt-0 sm:pt-0"
             )}>
               <ErrorBoundary key={`${location.pathname}-${isSandboxActive ? 'sandbox' : 'live'}`} name="PageContent">
                 <Outlet />
