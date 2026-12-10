@@ -128,10 +128,9 @@ export default function SuperAdminDashboard() {
     mutationFn: async ({ id, status }: { id: string, status: string }) => {
       // endpoint depends on action
       if (status === 'suspended') {
-        // Restore
-        await api.post(`/super-admin/organisations/${id}/restore`);
+        // Reactivate (this was calling the "restore a deleted organisation" endpoint before)
+        await api.post(`/super-admin/organisations/${id}/reactivate`);
       } else {
-        // Suspend
         await api.post(`/super-admin/organisations/${id}/suspend`);
       }
     },
@@ -422,7 +421,7 @@ export default function SuperAdminDashboard() {
                                 <DropdownMenuSeparator className="bg-border" />
                                 {org.status === 'active' ? (
                                   <DropdownMenuItem
-                                    onClick={() => toggleStatusMutation.mutate({ id: org.id, status: 'active' })}
+                                    onClick={() => { if (window.confirm(`Suspend ${org.name}?\n\nTheir users can still sign in and look around, but every input and button is turned off and no new leads come in until you reactivate.`)) toggleStatusMutation.mutate({ id: org.id, status: 'active' }); }}
                                     className="text-red-400 hover:text-red-300 hover:bg-red-900/30 focus:bg-red-900/30 cursor-pointer"
                                   >
                                     Suspend Organisation
@@ -432,7 +431,7 @@ export default function SuperAdminDashboard() {
                                     onClick={() => toggleStatusMutation.mutate({ id: org.id, status: 'suspended' })}
                                     className="text-emerald-400 hover:text-emerald-300 hover:bg-emerald-900/30 focus:bg-emerald-900/30 cursor-pointer"
                                   >
-                                    Restore Organisation
+                                    Reactivate Organisation
                                   </DropdownMenuItem>
                                 )}
                                 <DropdownMenuSeparator className="bg-border" />

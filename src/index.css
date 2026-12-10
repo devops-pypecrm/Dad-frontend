@@ -1165,3 +1165,6 @@ body.happilee-theme {
   25% { transform: translateX(-5px); }
   75% { transform: translateX(5px); }
 }
+
+/* Suspended organisation: everything inside the page that was switched off looks and feels switched off */
+.org-suspended [data-suspended-locked] { cursor: not-allowed !important; opacity: 0.55; }

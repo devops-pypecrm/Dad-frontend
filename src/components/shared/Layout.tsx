@@ -7,6 +7,8 @@ import { Header } from './Header';
 import { ViolationAlert } from "@/components/shared/ViolationAlert";
 import { CommandCenter } from "@/components/shared/CommandCenter";
 import { PersistentBroadcastModal } from './PersistentBroadcastModal';
+import { SuspensionLock } from './SuspensionLock';
+import { useOrgSuspended } from '@/hooks/useOrgSuspended';
 
 import { socketService } from '@/services/socketService';
 import { toast } from 'sonner';
@@ -24,6 +26,7 @@ function LayoutInner() {
   const location = useLocation();
   const navType = useNavigationType();
   const mainRef = useRef<HTMLElement>(null);
+  const orgSuspended = useOrgSuspended();
   const isDashboard = location.pathname === '/dashboard';
   // AI Insights draws its own dark full-bleed canvas
   const isAiWorld = location.pathname.startsWith('/ai-insights');
@@ -365,6 +368,7 @@ function LayoutInner() {
           isAiWorld && "bg-[#060914]",
           isFullWidthPage ? "overflow-hidden flex flex-col" : "overflow-y-auto overflow-x-hidden scrollbar-thin"
         )}>
+          <SuspensionLock active={orgSuspended} />
           <div className={cn(
             "w-full max-w-[2000px] mx-auto",
             isFullWidthPage ? "h-full" : "pb-24 lg:pb-8"

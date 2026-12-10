@@ -52,6 +52,11 @@ api.interceptors.response.use(
         }
         console.error('=================================');
 
+        // The platform suspended this organisation: switch the whole app to read-only straight away
+        if (error.response?.status === 403 && error.response?.data?.code === 'ORG_SUSPENDED') {
+            import('@/hooks/useOrgSuspended').then((m) => m.setStoredOrgStatus('suspended'));
+        }
+
         if (error.response && error.response.status === 401) {
             // Don't redirect if we're already on the login page or this IS a login request
             const isLoginPage = window.location.pathname === '/login';
