@@ -150,6 +150,7 @@ const menuGroups = [
   {
     title: "WhatsApp Bot",
     items: [
+      { title: "My WhatsApp", href: "/my-whatsapp", icon: Smartphone },
       { title: "Bot Chats", href: "/wa-bot", icon: Bot },
       { title: "Connect Number", href: "/wa-bot/connect", icon: Smartphone },
       { title: "Bot Settings", href: "/wa-bot/settings", icon: Settings },

@@ -15,7 +15,13 @@ export interface WaBotPersona {
     closing: string;
 }
 
+export interface WaBotCallFollowup {
+    enabled: boolean; answered: string; missed: string; unanswered: string;
+    minDelayMin: number; maxDelayMin: number; dailyCapPerUser: number; startHour: number; endHour: number; defaultCountryCode: string;
+}
+
 export interface WaBotSettings {
+    callFollowup: WaBotCallFollowup;
     enabled: boolean;
     status: 'disconnected' | 'connecting' | 'qr' | 'connected' | 'logged_out' | 'banned_suspected';
     connectedNumber: string | null;
@@ -45,3 +51,13 @@ export const disconnectWaBot = async () => (await api.post('/wa-bot/disconnect')
 export const getWaBotChats = async (): Promise<WaBotChat[]> => (await api.get('/wa-bot/chats')).data;
 export const getWaBotChatMessages = async (id: string): Promise<{ chat: WaBotChat; messages: WaBotMessage[] }> => (await api.get(`/wa-bot/chats/${id}/messages`)).data;
 export const setWaBotChatPaused = async (id: string, paused: boolean) => (await api.post(`/wa-bot/chats/${id}/${paused ? 'pause' : 'resume'}`)).data;
+
+// A sales user's own WhatsApp number (first-call follow-ups)
+export interface WaMine { enabled: boolean; status: WaBotSettings['status']; connectedNumber: string | null; lastError: string | null; followupOn: boolean }
+export interface WaTeamRow { userId: string; name: string; status: WaBotSettings['status']; connectedNumber: string | null; enabled: boolean }
+export const getWaMine = async (): Promise<WaMine> => (await api.get('/wa-bot/me')).data;
+export const updateWaMine = async (d: { enabled: boolean }) => (await api.put('/wa-bot/me', d)).data;
+export const connectWaMine = async (phone?: string) => (await api.post('/wa-bot/me/connect', { phone })).data;
+export const getWaMineConnection = async (): Promise<WaBotConnection> => (await api.get('/wa-bot/me/connection')).data;
+export const disconnectWaMine = async () => (await api.post('/wa-bot/me/disconnect')).data;
+export const getWaTeam = async (): Promise<WaTeamRow[]> => (await api.get('/wa-bot/team')).data;

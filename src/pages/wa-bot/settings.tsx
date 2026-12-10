@@ -3,12 +3,12 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Plus, X } from 'lucide-react';
 import { WA } from '@/components/WhatsApp/inbox/wa';
-import { getWaBotSettings, updateWaBotSettings, type WaBotSettings, type WaBotPersona } from '@/services/waBotService';
+import { getWaBotSettings, updateWaBotSettings, getWaTeam, type WaBotSettings, type WaBotPersona, type WaBotCallFollowup } from '@/services/waBotService';
 import { WaPage, WaCard, WaButton, WaInput, WaTextarea, WaLabel, WaSwitch } from './shared';
 import { errMsg, type Err } from './util';
 
 const TABS = [
-  ['personality', 'Personality'], ['knowledge', 'Knowledge'], ['flow', 'Conversation'], ['limits', 'Limits & alerts'], ['advanced', 'Advanced'],
+  ['personality', 'Personality'], ['knowledge', 'Knowledge'], ['flow', 'Conversation'], ['followup', 'Call follow-up'], ['limits', 'Limits & alerts'], ['advanced', 'Advanced'],
 ] as const;
 type Tab = (typeof TABS)[number][0];
 
@@ -64,6 +64,10 @@ function Form({ s }: { s: WaBotSettings }) {
     onSuccess: (d) => { qc.setQueryData(['wa-bot-settings'], d); setF(d); toast.success('Saved. The bot uses this from the next message.'); },
     onError: (e: Err) => toast.error(errMsg(e)),
   });
+  const fu = f.callFollowup;
+  const setFu = (x: Partial<WaBotCallFollowup>) => setF({ ...f, callFollowup: { ...fu, ...x } });
+  const { data: team } = useQuery({ queryKey: ['wa-team'], queryFn: getWaTeam, retry: false });
+  const fuNum = (label: string, k: 'minDelayMin' | 'maxDelayMin' | 'dailyCapPerUser' | 'startHour' | 'endHour', hint?: string) => <Field label={label} hint={hint}><WaInput type="number" value={fu[k]} onChange={(e) => setFu({ [k]: e.target.value === '' ? 0 : Number(e.target.value) })} /></Field>;
   const numField = (label: string, k: keyof WaBotSettings, hint?: string) => <Field label={label} hint={hint}><WaInput type="number" value={Number(f[k])} onChange={(e) => num(k, e.target.value)} /></Field>;
 
   return (
@@ -140,6 +144,46 @@ function Form({ s }: { s: WaBotSettings }) {
               <Field label="When everything is collected, it says" hint="A guide, not word for word."><WaInput value={p.closing} onChange={(e) => setP({ closing: e.target.value })} placeholder="e.g. Thanks! Our team will call you shortly." /></Field>
               <Field label="Hand over to a human when" hint="It already hands over when asked for a person or when the customer is upset."><WaTextarea rows={3} value={p.handoffWhen} onChange={(e) => setP({ handoffWhen: e.target.value })} placeholder="e.g. they ask about a refund, a complaint or a custom quote" /></Field>
             </div>
+          </WaCard>
+        </>
+      )}
+
+      {tab === 'followup' && (
+        <>
+          <WaCard title="Message people after their first call" hint="When a sales user who linked their own WhatsApp has a first-ever call with a number, a message goes out from their number. If the person replies, the assistant above carries on.">
+            <div className="flex items-center justify-between gap-4">
+              <div className="font-medium">Send a WhatsApp after a first call</div>
+              <WaSwitch checked={fu.enabled} onChange={(v) => setFu({ enabled: v })} />
+            </div>
+          </WaCard>
+          <WaCard title="What the message says" hint="Use {name} for the person, {rep} for the sales user and {business} for your business name. Keep it short and friendly. Leave a box empty to send nothing for that case.">
+            <div className="space-y-3">
+              <Field label="After a call that was answered"><WaTextarea rows={4} value={fu.answered} onChange={(e) => setFu({ answered: e.target.value })} /></Field>
+              <Field label="After a missed call (they called us)"><WaTextarea rows={4} value={fu.missed} onChange={(e) => setFu({ missed: e.target.value })} /></Field>
+              <Field label="After our call was not answered"><WaTextarea rows={4} value={fu.unanswered} onChange={(e) => setFu({ unanswered: e.target.value })} /></Field>
+            </div>
+          </WaCard>
+          <WaCard title="Safe sending" hint="Keeps each sales user's number looking like a person.">
+            <div className="grid gap-3 sm:grid-cols-3">
+              {fuNum('Wait after the call, from (min)', 'minDelayMin')}
+              {fuNum('Wait after the call, to (min)', 'maxDelayMin')}
+              {fuNum('Messages per user per day (max)', 'dailyCapPerUser')}
+              {fuNum('Send from hour (24h, India time)', 'startHour', 'No messages before this hour.')}
+              {fuNum('Send until hour (24h, India time)', 'endHour', 'No messages from this hour onwards.')}
+              <Field label="Country code for 10-digit numbers"><WaInput value={fu.defaultCountryCode} onChange={(e) => setFu({ defaultCountryCode: e.target.value })} /></Field>
+            </div>
+          </WaCard>
+          <WaCard title="Who has linked their WhatsApp" hint="Each sales user links their own number under My WhatsApp in the sidebar.">
+            {team && team.length > 0 ? (
+              <ul className="divide-y" style={{ borderColor: WA.line }}>
+                {team.map((t) => (
+                  <li key={t.userId} className="flex items-center justify-between py-2 text-sm">
+                    <span>{t.name}</span>
+                    <span style={{ color: t.status === 'connected' ? WA.green : WA.sub }}>{t.status === 'connected' ? `+${t.connectedNumber}${t.enabled ? '' : ' (paused)'}` : 'Not connected'}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="text-sm" style={{ color: WA.sub }}>Nobody has linked a number yet.</p>}
           </WaCard>
         </>
       )}

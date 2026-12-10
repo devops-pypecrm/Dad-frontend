@@ -31,6 +31,7 @@ function LayoutInner() {
     location.pathname.startsWith('/workflows') ||
     location.pathname === '/whatsapp/inbox' ||
     location.pathname.startsWith('/wa-bot') ||
+    location.pathname === '/my-whatsapp' ||
     location.pathname.startsWith('/whatsapp/chatbot/') ||
     location.pathname === '/instagram/inbox' ||
     location.pathname === '/instagram/comments' ||
