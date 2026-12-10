@@ -310,7 +310,8 @@ export function formatWhatsAppNumber(phone?: string, countryCode?: string): stri
     if (!phone) return "";
 
     // Clean all non-digits
-    let cleanedPhone = phone.toString().replace(/\D/g, "");
+    // Leading zeros are trunk prefixes (09847487777), never part of an international number
+    let cleanedPhone = phone.toString().replace(/\D/g, "").replace(/^0+/, "");
     let cleanedCC = countryCode ? countryCode.toString().replace(/\D/g, "") : "";
 
     // If we have a country code, ensure it's prepended
