@@ -3,16 +3,17 @@ import { Loader2 } from 'lucide-react';
 import { WA } from '@/components/WhatsApp/inbox/wa';
 
 /** WhatsApp Web look: teal band on top, light panel, white cards. */
-export function WaPage({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
+export function WaPage({ title, subtitle, children, wide }: { title: string; subtitle?: string; children: ReactNode; wide?: boolean }) {
+  const w = wide ? 'max-w-5xl' : 'max-w-3xl';
   return (
     <div className="h-full overflow-y-auto" style={{ background: WA.panel, fontFamily: WA.font, color: WA.text }}>
       <div style={{ background: WA.green }} className="h-36 w-full">
-        <div className="mx-auto max-w-3xl px-4 pt-8 sm:px-6">
+        <div className={`mx-auto ${w} px-4 pt-8 sm:px-6`}>
           <h1 className="text-2xl font-semibold text-white">{title}</h1>
           {subtitle && <p className="mt-1 text-sm text-white/80">{subtitle}</p>}
         </div>
       </div>
-      <div className="mx-auto -mt-14 max-w-3xl space-y-4 px-4 pb-10 sm:px-6">{children}</div>
+      <div className={`mx-auto -mt-14 ${w} space-y-4 px-4 pb-10 sm:px-6`}>{children}</div>
     </div>
   );
 }

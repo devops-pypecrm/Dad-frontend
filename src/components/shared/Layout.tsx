@@ -30,7 +30,7 @@ function LayoutInner() {
   const isFullWidthPage = location.pathname.startsWith('/automation/workflows') ||
     location.pathname.startsWith('/workflows') ||
     location.pathname === '/whatsapp/inbox' ||
-    location.pathname === '/wa-bot' ||
+    location.pathname.startsWith('/wa-bot') ||
     location.pathname.startsWith('/whatsapp/chatbot/') ||
     location.pathname === '/instagram/inbox' ||
     location.pathname === '/instagram/comments' ||

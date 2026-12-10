@@ -1,12 +1,27 @@
 import { api } from './api';
 
+export interface WaBotPersona {
+    name: string; role: string;
+    tone: 'friendly' | 'professional' | 'casual' | 'formal' | 'enthusiastic';
+    emoji: 'none' | 'few' | 'many';
+    length: 'very_short' | 'short' | 'medium';
+    language: string; greeting: string; about: string;
+    offerings: { name: string; details: string }[];
+    faqs: { q: string; a: string }[];
+    knowledge: string; dos: string[]; donts: string[];
+    collect: { name: boolean; business: boolean; need: boolean; budget: boolean };
+    customQuestions: string[]; handoffWhen: string;
+    samples: { customer: string; reply: string }[];
+    closing: string;
+}
+
 export interface WaBotSettings {
     enabled: boolean;
     status: 'disconnected' | 'connecting' | 'qr' | 'connected' | 'logged_out' | 'banned_suspected';
     connectedNumber: string | null;
     businessName: string;
     systemPrompt: string;
-    defaultPrompt: string;
+    persona: WaBotPersona;
     dailyChatCap: number;
     minDelaySec: number;
     maxDelaySec: number;
