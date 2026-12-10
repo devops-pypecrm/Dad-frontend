@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
+import { CallAiSettingsCard } from '@/components/calls/CallAiSettingsCard';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -328,6 +329,8 @@ export default function CallRecordingSettingsPage() {
                 )}
               </CardContent>
             </Card>
+
+            <CallAiSettingsCard />
 
             {/* Save Button */}
             <div className="flex justify-end gap-3">

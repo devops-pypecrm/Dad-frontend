@@ -70,6 +70,7 @@ const CommunicationsPage = lazy(() => import('./pages/communications'));
 const CalendarPage = lazy(() => import('./pages/calendar'));
 const FollowUpsPage = lazy(() => import('./pages/follow-ups'));
 const CallsPage = lazy(() => import('./pages/calls'));
+const CallInsightsPage = lazy(() => import('./pages/calls/insights'));
 const SettingsPage = lazy(() => import('./pages/settings'));
 const AutomationPage = lazy(() => import('./pages/automation'));
 const ProductsPage = lazy(() => import('./pages/products'));
@@ -526,6 +527,7 @@ function AppContent() {
        <Route path="/calendar" element={<CalendarPage />} />
        <Route path="/follow-ups" element={<FollowUpsPage />} />
        <Route path="/calls" element={<CallsPage />} />
+       <Route path="/calls/insights" element={<CallInsightsPage />} />
        <Route path="/settings" element={<SettingsPage />} />
        {/* <Route path="/ai-writer" element={<AiWriterPage />} /> */}
        {/* <Route path="/analytics" element={<AnalyticsPage />} /> */}

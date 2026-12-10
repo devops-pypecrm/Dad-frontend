@@ -20,6 +20,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CallRecordingPlayer } from '@/components/CallRecordingPlayer';
+import { CallAiSummary } from '@/components/calls/CallAiSummary';
+import type { CallAi } from '@/services/callIntelligenceService';
 import { getBestDurationSeconds, formatDuration } from '@/lib/callUtils';
 import { isOrgAdmin, getUserInfo } from '@/lib/utils';
 import { toast } from 'sonner';
@@ -42,6 +44,7 @@ interface TimelineItem {
     duration?: number;
     recordingDuration?: number;
     recordingUrl?: string;
+    ai?: CallAi | null;
     fileUrl?: string;
     fileSize?: number;
     fileType?: string;
@@ -186,6 +189,7 @@ export default function TimelineFeed({ type, id }: TimelineFeedProps) {
                           duration={getBestDurationSeconds(item.meta)} 
                         />
                       )}
+                      <CallAiSummary interactionId={item.id} ai={item.meta?.ai} hasRecording={!!item.meta?.recordingUrl} />
                     </div>
                   )}
 

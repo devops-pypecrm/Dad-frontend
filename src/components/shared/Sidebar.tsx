@@ -186,6 +186,7 @@ const menuGroups = [
     title: "Connect",
     items: [
       { title: "Call Logs", href: "/calls", icon: PhoneCall },
+      { title: "Call Insights", href: "/calls/insights", icon: Sparkles },
       // { title: "Communications", href: "/communications", icon: Phone, role: "org_admin" },
     ]
   },
