@@ -20,6 +20,7 @@ import { useNavigate } from 'react-router-dom';
 import { DateRangePicker } from '../../components/shared/DateRangePicker';
 import { subDays } from 'date-fns';
 import { formatIST, toISTDateString, getISTNow } from '../../lib/dateUtils';
+import { LeadFormsCard } from './components/LeadFormsCard';
 
 const AdsManager: React.FC = () => {
   const navigate = useNavigate();
@@ -978,6 +979,8 @@ const AdsManager: React.FC = () => {
           )}
         </CardContent>
       </Card>
+
+      <LeadFormsCard />
 
       {/* Creative Preview */}
       <Dialog open={!!previewCreative} onOpenChange={(open) => !open && setPreviewCreative(null)}>

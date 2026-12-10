@@ -31,6 +31,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { createAssignmentRule, updateAssignmentRule, type CreateAssignmentRuleData, type AssignmentRule } from "@/services/assignmentRuleService"
 import { useQuery } from "@tanstack/react-query"
 import { getUsers, getBranches } from "@/services/settingsService"
+import { getLeadForms } from "@/services/adService"
 
 type RuleUser = { id: string; firstName: string; lastName: string; branchId?: string; isActive?: boolean; dailyLeadQuota?: number }
 
@@ -43,9 +44,11 @@ interface AssignmentRuleDialogProps {
   open?: boolean
   onOpenChange?: (open: boolean) => void
   rule?: AssignmentRule
+  /** Pre-fill a NEW rule (e.g. "leads from this form") */
+  preset?: { name?: string; priority?: number; criteria?: { field: string; operator: string; value: string }[] }
 }
 
-export function AssignmentRuleDialog({ children, open, onOpenChange, rule }: AssignmentRuleDialogProps) {
+export function AssignmentRuleDialog({ children, open, onOpenChange, rule, preset }: AssignmentRuleDialogProps) {
   const [internalOpen, setInternalOpen] = useState(false)
   const isControlled = open !== undefined
 
@@ -127,13 +130,13 @@ export function AssignmentRuleDialog({ children, open, onOpenChange, rule }: Ass
       })
     } else {
       form.reset({
-        name: "",
+        name: preset?.name || "",
         description: "",
         entity: "Lead",
         distributionType: "specific_user",
-        criteria: [],
+        criteria: (preset?.criteria || []) as CreateAssignmentRuleData['criteria'],
         assignTo: { type: 'user', value: '', users: [] },
-        priority: 1,
+        priority: preset?.priority ?? 1,
         isActive: true,
         enableRotation: false,
         timeLimitMinutes: 60,
@@ -142,7 +145,7 @@ export function AssignmentRuleDialog({ children, open, onOpenChange, rule }: Ass
         branchId: userBranchId || ""
       })
     }
-  }, [rule, finalOpen, form, userBranchId])
+  }, [rule, finalOpen, form, userBranchId, preset])
 
   const { fields, append, remove } = useFieldArray({
     control: form.control,
@@ -431,6 +434,7 @@ export function AssignmentRuleDialog({ children, open, onOpenChange, rule }: Ass
 
 function CriteriaRow({ index, control, remove, watch }: { index: number; control: Control<CreateAssignmentRuleData>; remove: (index: number) => void; watch: UseFormWatch<CreateAssignmentRuleData> }) {
   const fieldType = watch(`criteria.${index}.field`);
+  const { data: leadForms = [] } = useQuery({ queryKey: ['lead-forms'], queryFn: getLeadForms, enabled: fieldType === 'sourceDetails.metaFormId', staleTime: 60000 });
 
   return (
     <div className="flex gap-2 items-start">
@@ -448,6 +452,7 @@ function CriteriaRow({ index, control, remove, watch }: { index: number; control
               <SelectContent>
                 <SelectItem value="source">Source</SelectItem>
                 <SelectItem value="sourceDetails.campaignName">Campaign Name</SelectItem>
+                <SelectItem value="sourceDetails.metaFormId">Lead Form</SelectItem>
                 <SelectItem value="address.country">Country</SelectItem>
                 <SelectItem value="address.state">State</SelectItem>
                 <SelectItem value="industry">Industry</SelectItem>
@@ -483,12 +488,24 @@ function CriteriaRow({ index, control, remove, watch }: { index: number; control
         name={`criteria.${index}.value`}
         render={({ field }) => (
           <FormItem className="flex-1">
-            <FormControl>
-              <Input
-                placeholder={fieldType === 'sourceDetails.campaignName' ? "e.g. Summer Sale 2024" : "Value"}
-                {...field}
-              />
-            </FormControl>
+            {fieldType === 'sourceDetails.metaFormId' ? (
+              <Select onValueChange={field.onChange} value={String(field.value || '')}>
+                <FormControl>
+                  <SelectTrigger><SelectValue placeholder="Choose a lead form" /></SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  {field.value && !leadForms.some((f) => f.id === String(field.value)) && <SelectItem value={String(field.value)}>Form {String(field.value)}</SelectItem>}
+                  {leadForms.map((f) => <SelectItem key={f.id} value={f.id}>{f.name} ({f.leadCount} leads)</SelectItem>)}
+                </SelectContent>
+              </Select>
+            ) : (
+              <FormControl>
+                <Input
+                  placeholder={fieldType === 'sourceDetails.campaignName' ? "e.g. Summer Sale 2024" : "Value"}
+                  {...field}
+                />
+              </FormControl>
+            )}
           </FormItem>
         )}
       />

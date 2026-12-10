@@ -129,3 +129,23 @@ export const testMetaConnection = async () => {
         return { success: false, message: 'Connection test failed' };
     }
 };
+
+export interface LeadFormOption {
+    id: string;
+    name: string;
+    status: string | null;
+    pageName: string | null;
+    leadCount: number;
+    lastLeadAt: string | null;
+    leadCampaignNames: string[];
+    rule: { id: string; name: string } | null;
+    // Leads of this form whose campaign/ad name has no assignment rule (they go to the admin)
+    uncoveredLeads: number;
+    uncoveredNames: string[];
+}
+
+// Facebook/Instagram lead forms (live from the connected Pages, plus any form that has produced leads).
+export const getLeadForms = async (): Promise<LeadFormOption[]> => {
+    const response = await api.get('/ads/meta/lead-forms');
+    return Array.isArray(response.data) ? response.data : [];
+};
