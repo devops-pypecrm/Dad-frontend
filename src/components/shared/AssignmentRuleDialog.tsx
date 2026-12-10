@@ -32,6 +32,7 @@ import { createAssignmentRule, updateAssignmentRule, type CreateAssignmentRuleDa
 import { useQuery } from "@tanstack/react-query"
 import { getUsers, getBranches } from "@/services/settingsService"
 import { getLeadForms } from "@/services/adService"
+import { CampaignFormPicker } from "./CampaignFormPicker"
 
 type RuleUser = { id: string; firstName: string; lastName: string; branchId?: string; isActive?: boolean; dailyLeadQuota?: number }
 
@@ -152,6 +153,18 @@ export function AssignmentRuleDialog({ children, open, onOpenChange, rule, prese
     name: "criteria"
   })
 
+  // The campaign/form picker adds or removes one condition. Forms and campaign names are separate fields
+  // (which would have to match together), so choosing one kind clears the other.
+  const togglePick = (field: 'sourceDetails.metaFormId' | 'sourceDetails.campaignName', value: string) => {
+    const cur = form.getValues('criteria') || []
+    const has = cur.some((c) => c.field === field && String(c.value) === value)
+    const other = field === 'sourceDetails.metaFormId' ? 'sourceDetails.campaignName' : 'sourceDetails.metaFormId'
+    const next = has
+      ? cur.filter((c) => !(c.field === field && String(c.value) === value))
+      : [...cur.filter((c) => c.field !== other), { field, operator: 'equals', value }]
+    form.setValue('criteria', next as CreateAssignmentRuleData['criteria'], { shouldDirty: true })
+  }
+
   const mutation = useMutation({
     mutationFn: (values: CreateAssignmentRuleData) => {
       // If branchId is empty string or placeholder, make it null for a global rule
@@ -232,9 +245,17 @@ export function AssignmentRuleDialog({ children, open, onOpenChange, rule, prese
             <div className="space-y-2">
               <div className="flex justify-between items-center">
                 <FormLabel>Criteria</FormLabel>
-                <Button type="button" variant="outline" size="sm" onClick={() => append({ field: "source", operator: "equals", value: "" })}>
-                  <Plus className="h-3 w-3 mr-1" /> Add Condition
-                </Button>
+                <div className="flex items-center gap-2">
+                  <CampaignFormPicker
+                    selectedFormIds={(form.watch('criteria') || []).filter((c) => c.field === 'sourceDetails.metaFormId').map((c) => String(c.value))}
+                    selectedNames={(form.watch('criteria') || []).filter((c) => c.field === 'sourceDetails.campaignName').map((c) => String(c.value))}
+                    onToggleForm={(id) => togglePick('sourceDetails.metaFormId', id)}
+                    onToggleName={(n) => togglePick('sourceDetails.campaignName', n)}
+                  />
+                  <Button type="button" variant="outline" size="sm" onClick={() => append({ field: "source", operator: "equals", value: "" })}>
+                    <Plus className="h-3 w-3 mr-1" /> Add Condition
+                  </Button>
+                </div>
               </div>
               <div className="space-y-2 max-h-[200px] overflow-y-auto p-1">
                 {fields.length === 0 ? (

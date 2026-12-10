@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { FileText, Route, RefreshCcw } from 'lucide-react';
+import { FileText, Route, RefreshCcw, ChevronDown, ChevronRight, ChevronsDownUp, ChevronsUpDown, Megaphone } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -16,6 +16,11 @@ import { formatIST } from '@/lib/dateUtils';
 export function LeadFormsCard() {
   const { data: forms = [], isLoading, isFetching, refetch } = useQuery({ queryKey: ['lead-forms'], queryFn: getLeadForms, staleTime: 60000 });
   const [target, setTarget] = useState<LeadFormOption | null>(null);
+  const [open, setOpen] = useState<Set<string>>(new Set());
+  const namesOf = (f: LeadFormOption) => f.leadCampaignNames.filter((n) => n !== f.name);
+  const expandable = forms.filter((f) => namesOf(f).length > 0);
+  const allOpen = expandable.length > 0 && expandable.every((f) => open.has(f.id));
+  const toggle = (id: string) => setOpen((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
 
   return (
     <Card className="rounded-[10px]">
@@ -26,6 +31,11 @@ export function LeadFormsCard() {
         </div>
         <div className="flex items-center gap-2">
           <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-bold text-muted-foreground">{forms.length} total</span>
+          {expandable.length > 0 && (
+            <Button variant="outline" size="sm" onClick={() => setOpen(allOpen ? new Set() : new Set(expandable.map((f) => f.id)))}>
+              {allOpen ? <><ChevronsDownUp className="mr-1 h-3.5 w-3.5" />Collapse all</> : <><ChevronsUpDown className="mr-1 h-3.5 w-3.5" />Expand all</>}
+            </Button>
+          )}
           <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}><RefreshCcw className={`h-3.5 w-3.5 ${isFetching ? 'animate-spin' : ''}`} /></Button>
         </div>
       </CardHeader>
@@ -33,8 +43,12 @@ export function LeadFormsCard() {
         {isLoading ? <p className="py-6 text-center text-sm text-muted-foreground">Loading forms…</p>
           : forms.length === 0 ? <p className="py-6 text-center text-sm text-muted-foreground">No lead forms found yet.</p>
           : forms.map((f) => (
-            <div key={f.id} className="flex flex-col gap-3 rounded-[10px] border border-border p-3 sm:flex-row sm:items-center">
+            <div key={f.id} className="rounded-[10px] border border-border">
+            <div className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center">
               <div className="flex min-w-0 flex-1 items-start gap-3">
+                <button type="button" aria-label={open.has(f.id) ? 'Collapse' : 'Expand'} onClick={() => toggle(f.id)} disabled={namesOf(f).length === 0} className="mt-1.5 shrink-0 text-muted-foreground disabled:opacity-30">
+                  {open.has(f.id) ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                </button>
                 <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"><FileText className="h-4 w-4" /></div>
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
@@ -54,6 +68,13 @@ export function LeadFormsCard() {
                     : <span className="text-xs text-emerald-600">Covered by campaign rules</span>}
                 {!f.rule && <Button size="sm" variant={f.uncoveredLeads > 0 ? 'default' : 'outline'} onClick={() => setTarget(f)}><Route className="mr-1.5 h-3.5 w-3.5" />Set rule</Button>}
               </div>
+            </div>
+            {open.has(f.id) && namesOf(f).length > 0 && (
+              <div className="space-y-1 border-t border-border bg-muted/30 px-3 py-2 pl-14">
+                <p className="text-xs text-muted-foreground">Campaign / ad names on this form's leads</p>
+                {namesOf(f).map((n) => <div key={n} className="flex items-center gap-2 text-sm"><Megaphone className="h-3.5 w-3.5 text-muted-foreground" />{n}</div>)}
+              </div>
+            )}
             </div>
           ))}
       </CardContent>
