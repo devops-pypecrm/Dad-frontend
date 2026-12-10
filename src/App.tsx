@@ -167,7 +167,9 @@ const PipelinesSettingsPage = lazy(() => import('./pages/settings/pipelines'));
 const NotificationsSettingsPage = lazy(() => import('./pages/settings/notifications'));
 const NotificationsPage = lazy(() => import('./pages/notifications'));
 const CallRecordingSettingsPage = lazy(() => import('./pages/settings/call-recording'));
-const WhatsAppBotSettingsPage = lazy(() => import('./pages/settings/whatsapp-bot'));
+const WaBotChatsPage = lazy(() => import('./pages/wa-bot/chats'));
+const WaBotConnectPage = lazy(() => import('./pages/wa-bot/connect'));
+const WaBotSettingsPage = lazy(() => import('./pages/wa-bot/settings'));
 const ImportSettingsPage = lazy(() => import('./pages/settings/import'));
 const BulkImportSettingsPage = lazy(() => import('./pages/settings/bulk-import'));
 const BillingSettingsPage = lazy(() => import('./pages/settings/Billing'));
@@ -542,7 +544,10 @@ function AppContent() {
        <Route path="/settings/custom-fields" element={<CustomFieldsSettingsPage />} />
        <Route path="/settings/territories" element={<TerritoriesSettingsPage />} />
        <Route path="/settings/call-recording" element={<CallRecordingSettingsPage />} />
-       <Route path="/settings/whatsapp-bot" element={<WhatsAppBotSettingsPage />} />
+       <Route path="/wa-bot" element={<WaBotChatsPage />} />
+       <Route path="/wa-bot/connect" element={<WaBotConnectPage />} />
+       <Route path="/wa-bot/settings" element={<WaBotSettingsPage />} />
+       <Route path="/settings/whatsapp-bot" element={<Navigate to="/wa-bot" replace />} />
        <Route path="/settings/import" element={<ImportSettingsPage />} />
        <Route path="/settings/bulk-import" element={<BulkImportSettingsPage />} />
        <Route path="/settings/billing" element={<BillingSettingsPage />} />

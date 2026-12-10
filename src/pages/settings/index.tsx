@@ -21,8 +21,7 @@ import {
   Phone,
   CreditCard,
   FileText,
-  Shuffle,
-  Bot
+  Shuffle
 } from "lucide-react"
 
 const ALL_SETTINGS_SECTIONS = [
@@ -158,14 +157,6 @@ const ALL_SETTINGS_SECTIONS = [
     href: "/settings/call-recording",
     icon: Phone,
     gradient: "from-indigo-600 to-violet-600",
-    roles: ['admin']
-  },
-  {
-    title: "WhatsApp Auto-Reply Bot",
-    description: "AI bot that answers enquiries on a spare WhatsApp number and saves them as leads",
-    href: "/settings/whatsapp-bot",
-    icon: Bot,
-    gradient: "from-emerald-600 to-green-600",
     roles: ['admin']
   },
   {

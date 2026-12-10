@@ -148,6 +148,14 @@ const menuGroups = [
     ]
   },
   {
+    title: "WhatsApp Bot",
+    items: [
+      { title: "Bot Chats", href: "/wa-bot", icon: Bot },
+      { title: "Connect Number", href: "/wa-bot/connect", icon: Smartphone },
+      { title: "Bot Settings", href: "/wa-bot/settings", icon: Settings },
+    ]
+  },
+  {
     title: "Instagram",
     items: [
       { title: "Shared Inbox", href: "/instagram/inbox", icon: InstagramIcon },
