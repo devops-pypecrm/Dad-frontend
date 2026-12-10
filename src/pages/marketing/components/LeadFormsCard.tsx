@@ -6,7 +6,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { AssignmentRuleDialog } from '@/components/shared/AssignmentRuleDialog';
-import { getLeadForms, type LeadFormOption } from '@/services/adService';
+import { getLeadForms, getCampaignAssignees, type LeadFormOption } from '@/services/adService';
+import { AssigneeChips } from './AssigneeChips';
 import { formatIST } from '@/lib/dateUtils';
 
 /**
@@ -15,6 +16,7 @@ import { formatIST } from '@/lib/dateUtils';
  */
 export function LeadFormsCard() {
   const { data: forms = [], isLoading, isFetching, refetch } = useQuery({ queryKey: ['lead-forms'], queryFn: getLeadForms, staleTime: 60000 });
+  const { data: assignees } = useQuery({ queryKey: ['campaign-assignees'], queryFn: getCampaignAssignees, staleTime: 60000 });
   const [target, setTarget] = useState<LeadFormOption | null>(null);
   const [open, setOpen] = useState<Set<string>>(new Set());
   const namesOf = (f: LeadFormOption) => f.leadCampaignNames.filter((n) => n !== f.name);
@@ -58,6 +60,7 @@ export function LeadFormsCard() {
                   <p className="text-xs text-muted-foreground">
                     {f.leadCount} lead{f.leadCount === 1 ? '' : 's'}{f.lastLeadAt ? ` · last ${formatIST(f.lastLeadAt, 'MMM d, h:mm a')}` : ''}{f.pageName ? ` · ${f.pageName}` : ''}
                   </p>
+                  <AssigneeChips people={assignees?.byForm[f.id] || []} />
                 </div>
               </div>
               <div className="flex shrink-0 items-center gap-2">

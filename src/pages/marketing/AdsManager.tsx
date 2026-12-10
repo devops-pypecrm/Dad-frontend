@@ -21,6 +21,8 @@ import { DateRangePicker } from '../../components/shared/DateRangePicker';
 import { subDays } from 'date-fns';
 import { formatIST, toISTDateString, getISTNow } from '../../lib/dateUtils';
 import { LeadFormsCard } from './components/LeadFormsCard';
+import { AssigneeChips } from './components/AssigneeChips';
+import { getCampaignAssignees } from '../../services/adService';
 
 const AdsManager: React.FC = () => {
   const navigate = useNavigate();
@@ -29,6 +31,7 @@ const AdsManager: React.FC = () => {
     queryKey: ['organisation'],
     queryFn: getOrganisation
   });
+  const { data: assignees } = useQuery({ queryKey: ['campaign-assignees'], queryFn: getCampaignAssignees, staleTime: 60000 });
   const [adAccounts, setAdAccounts] = useState<{ id: string; name: string; account_id: string }[]>([]);
   const [selectedAccount, setSelectedAccount] = useState<string>('');
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
@@ -769,6 +772,7 @@ const AdsManager: React.FC = () => {
                         <div className="min-w-0 flex-1">
                           <p className="font-semibold text-foreground truncate">{camp.name}</p>
                           <p className="text-xs text-muted-foreground mt-0.5">ID: {camp.id}</p>
+                          <AssigneeChips people={[...(assignees?.byCampaign[camp.id] || []), ...(assignees?.byName[camp.name] || [])]} />
                         </div>
                       </div>
 

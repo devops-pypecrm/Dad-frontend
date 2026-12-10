@@ -149,3 +149,16 @@ export const getLeadForms = async (): Promise<LeadFormOption[]> => {
     const response = await api.get('/ads/meta/lead-forms');
     return Array.isArray(response.data) ? response.data : [];
 };
+
+export interface CampaignAssignee { userId: string | null; name: string; count: number }
+export interface CampaignAssignees {
+    byCampaign: Record<string, CampaignAssignee[]>;
+    byName: Record<string, CampaignAssignee[]>;
+    byForm: Record<string, CampaignAssignee[]>;
+}
+
+// Lead counts per assigned user, for every Meta campaign and lead form
+export const getCampaignAssignees = async (): Promise<CampaignAssignees> => {
+    const response = await api.get('/ads/meta/campaign-assignees');
+    return { byCampaign: {}, byName: {}, byForm: {}, ...(response.data || {}) };
+};
