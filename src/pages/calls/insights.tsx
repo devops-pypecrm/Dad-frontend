@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { formatIST } from '@/lib/dateUtils';
-import { getCallAiSettings, searchCallAi } from '@/services/callIntelligenceService';
+import { searchCallAi } from '@/services/callIntelligenceService';
 
 const sentimentStyle: Record<string, string> = {
   positive: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
@@ -31,7 +31,6 @@ export default function CallInsightsPage() {
   const [sentiment, setSentiment] = useState('all');
   const [page, setPage] = useState(1);
 
-  const { data: settings } = useQuery({ queryKey: ['call-ai-settings'], queryFn: getCallAiSettings });
   const { data, isLoading, isFetching } = useQuery({
     queryKey: ['call-ai-search', q, sentiment, page],
     queryFn: () => searchCallAi({ q: q || undefined, sentiment: sentiment === 'all' ? undefined : sentiment, page }),
@@ -46,13 +45,6 @@ export default function CallInsightsPage() {
         <h1 className="flex items-center gap-2 text-2xl font-bold"><Sparkles className="h-6 w-6 text-primary" /> Call Insights</h1>
         <p className="text-sm text-muted-foreground">Search what customers said on recorded calls, for example every call where someone mentioned &quot;price&quot; or &quot;fees&quot;.</p>
       </div>
-
-      {settings && !settings.enabled && (
-        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm">
-          AI call transcripts are switched off for your organisation, so new calls are not being transcribed.{' '}
-          <Link to="/settings/call-recording" className="font-medium text-primary underline">Turn it on in Call Recording settings</Link>.
-        </div>
-      )}
 
       <form onSubmit={(e) => { e.preventDefault(); submit(input); }} className="flex flex-col gap-2 sm:flex-row">
         <div className="relative flex-1">
@@ -82,7 +74,7 @@ export default function CallInsightsPage() {
         <div className="space-y-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-28 w-full rounded-xl" />)}</div>
       ) : !data || data.results.length === 0 ? (
         <div className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">
-          {q ? `No calls mention "${q}".` : 'No transcribed calls yet. New recordings are transcribed automatically once the setting is on.'}
+          {q ? `No calls mention "${q}".` : 'No call has been analysed yet. Open Call Logs and press "AI insights" under a recording to generate one.'}
         </div>
       ) : (
         <div className={`space-y-3 ${isFetching ? 'opacity-60' : ''}`}>

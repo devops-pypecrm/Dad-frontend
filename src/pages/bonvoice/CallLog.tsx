@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, Fragment } from "react";
+import { CallAiBody, CallAiToggleButton } from "@/components/calls/CallAiSummary";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
@@ -38,6 +39,8 @@ export default function BonvoiceCallLogPage() {
   const admin = isAdmin(getUserInfo());
   const [range, setRange] = useState<DateRangeValue>(getDefaultDateRange());
   const [page, setPage] = useState(1);
+  const [aiOpen, setAiOpen] = useState<Set<string>>(new Set());
+  const toggleAi = (id: string) => setAiOpen((prev) => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const today = format(new Date(), "yyyy-MM-dd");
   const startDate = range.period === "allTime" ? undefined : range.startDate || today;
   const endDate = range.period === "allTime" ? undefined : range.endDate || today;
@@ -102,14 +105,16 @@ export default function BonvoiceCallLogPage() {
                       <th className="py-2 pr-4 font-normal">Agent</th>
                       <th className="py-2 pr-4 font-normal">Status</th>
                       <th className="py-2 pr-4 font-normal">Talk time</th>
-                      <th className="py-2 font-normal">Recording</th>
+                      <th className="py-2 pr-4 font-normal">Recording</th>
+                      <th className="py-2 font-normal">AI</th>
                     </tr>
                   </thead>
                   <tbody>
                     {d.items.map((c) => {
                       const st = statusOf(c);
                       return (
-                        <tr key={c.id} className="border-b border-border/40 last:border-0">
+                        <Fragment key={c.id}>
+                        <tr className="border-b border-border/40 last:border-0">
                           <td className="py-2.5 pr-4 whitespace-nowrap">
                             <span className="inline-flex items-center gap-1.5">
                               {c.direction === "inbound" ? <ArrowDownLeft className="h-3.5 w-3.5 text-blue-500" /> : <ArrowUpRight className="h-3.5 w-3.5 text-green-600" />}
@@ -123,8 +128,13 @@ export default function BonvoiceCallLogPage() {
                           <td className="py-2.5 pr-4 whitespace-nowrap">{c.createdBy ? [c.createdBy.firstName, c.createdBy.lastName].filter(Boolean).join(" ") : "—"}</td>
                           <td className="py-2.5 pr-4"><span className={`rounded-full px-2 py-0.5 text-xs whitespace-nowrap ${st.cls}`}>{st.label}</span></td>
                           <td className="py-2.5 pr-4 whitespace-nowrap">{fmtTalk(c.hardwareDuration || 0)}</td>
-                          <td className="py-2.5">{c.recordingUrl ? <audio controls preload="none" src={c.recordingUrl} className="h-8 w-48" /> : <span className="text-muted-foreground">—</span>}</td>
+                          <td className="py-2.5 pr-4">{c.recordingUrl ? <audio controls preload="none" src={c.recordingUrl} className="h-8 w-48" /> : <span className="text-muted-foreground">—</span>}</td>
+                          <td className="py-2.5">{c.recordingUrl ? <CallAiToggleButton open={aiOpen.has(c.id)} onClick={() => toggleAi(c.id)} /> : null}</td>
                         </tr>
+                        {aiOpen.has(c.id) && (
+                          <tr><td colSpan={8} className="pb-3"><CallAiBody interactionId={c.id} hasRecording={!!c.recordingUrl} /></td></tr>
+                        )}
+                        </Fragment>
                       );
                     })}
                   </tbody>

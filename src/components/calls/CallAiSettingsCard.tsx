@@ -4,7 +4,6 @@ import { toast } from 'sonner';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
-import { Separator } from '@/components/ui/separator';
 import { getCallAiSettings, updateCallAiSettings } from '@/services/callIntelligenceService';
 import { getUserInfo, isAdmin } from '@/lib/utils';
 
@@ -25,23 +24,13 @@ export function CallAiSettingsCard() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2"><Sparkles className="h-5 w-5 text-primary" /> AI call transcripts &amp; summaries</CardTitle>
         <CardDescription>
-          Turns every recorded call into text and a short summary (what the customer needs, objections, promises, next steps),
-          shown on the lead timeline. Transcripts can be searched from Call Insights.
+          Use the "AI insights" button under any call (Call Logs, Bonvoice log or the lead timeline) to turn that recording into text and a short summary.
+          Nothing is generated automatically. Generated transcripts can be searched from Call Insights.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="space-y-0.5">
-            <Label htmlFor="aiTranscription">Transcribe and summarise calls</Label>
-            <p className="text-sm text-muted-foreground">
-              {admin ? 'Applies to new recordings from now on, and to the last 3 days of recordings.' : 'Only an admin can change this.'}
-            </p>
-          </div>
-          <Switch id="aiTranscription" checked={data.enabled} disabled={!admin || save.isPending} onCheckedChange={(v) => save.mutate({ enabled: v })} />
-        </div>
-        {data.enabled && (
+        {(
           <>
-            <Separator />
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
                 <Label htmlFor="aiFollowUp">Suggest a follow-up task from each call</Label>

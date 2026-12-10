@@ -189,7 +189,7 @@ export default function TimelineFeed({ type, id }: TimelineFeedProps) {
                           duration={getBestDurationSeconds(item.meta)} 
                         />
                       )}
-                      <CallAiSummary interactionId={item.id} ai={item.meta?.ai} hasRecording={!!item.meta?.recordingUrl} />
+                      <CallAiSummary interactionId={item.id} hasRecording={!!item.meta?.recordingUrl} />
                     </div>
                   )}
 

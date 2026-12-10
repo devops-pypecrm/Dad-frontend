@@ -42,3 +42,5 @@ export const processCallAi = async (interactionId: string): Promise<{ message: s
     (await api.post(`/call-intelligence/interaction/${interactionId}/process`)).data;
 export const searchCallAi = async (params: { q?: string; sentiment?: string; from?: string; to?: string; page?: number }) =>
     (await api.get('/call-intelligence/search', { params })).data as { total: number; page: number; pages: number; results: CallSearchResult[] };
+export const getCallAi = async (interactionId: string): Promise<CallAi | null> =>
+    (await api.get(`/call-intelligence/interaction/${interactionId}`)).data || null;

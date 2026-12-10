@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, Fragment } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -27,6 +27,7 @@ import { getCalls, getCallStats, deleteCallRecording, type Call, type CallFilter
 import { getBranches } from '@/services/settingsService';
 import { getUsers } from '@/services/userService';
 import { CallRecordingPlayer } from '@/components/CallRecordingPlayer';
+import { CallAiBody, CallAiToggleButton } from '@/components/calls/CallAiSummary';
 import { api } from '@/services/api';
 import { isAdmin } from '@/utils/roleUtils';
 import { DateRangeDropdown, getDefaultDateRange, type DateRangeValue } from '@/components/dashboard-v2/DateRangeDropdown';
@@ -43,6 +44,8 @@ export default function CallsPage() {
     status: 'all'
   });
   const [searchQuery, setSearchQuery] = useState('');
+  const [aiOpen, setAiOpen] = useState<Set<string>>(new Set());
+  const toggleAi = (id: string) => setAiOpen((prev) => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const [range, setRange] = useState<DateRangeValue>(getDefaultDateRange());
 
   const effectiveFilters: CallFilters = {
@@ -392,7 +395,8 @@ export default function CallsPage() {
                     </tr>
                   ) : (
                     callsData?.calls.map((call) => (
-                      <tr key={call.id} className="hover:bg-muted/20 transition-colors group">
+                      <Fragment key={call.id}>
+                      <tr className="hover:bg-muted/20 transition-colors group">
                         <td className="py-3.5 px-4 whitespace-nowrap">
                           <div className="font-medium text-foreground text-xs">
                             {formatIST(call.date, 'MMM d, yyyy')}
@@ -444,6 +448,9 @@ export default function CallsPage() {
                         <td className="py-3.5 px-4 text-right">
                           <div className="flex gap-1 justify-end">
                             {call.recordingUrl && (
+                              <CallAiToggleButton open={aiOpen.has(call.id)} onClick={() => toggleAi(call.id)} />
+                            )}
+                            {call.recordingUrl && (
                               <>
                                 <Button
                                   variant="ghost"
@@ -470,6 +477,14 @@ export default function CallsPage() {
                           </div>
                         </td>
                       </tr>
+                      {aiOpen.has(call.id) && (
+                        <tr className="bg-muted/10">
+                          <td colSpan={8} className="px-4 pb-4 pt-1">
+                            <CallAiBody interactionId={call.id} hasRecording={!!call.recordingUrl} />
+                          </td>
+                        </tr>
+                      )}
+                      </Fragment>
                     ))
                   )}
                 </tbody>
