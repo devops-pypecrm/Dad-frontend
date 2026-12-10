@@ -167,6 +167,7 @@ const PipelinesSettingsPage = lazy(() => import('./pages/settings/pipelines'));
 const NotificationsSettingsPage = lazy(() => import('./pages/settings/notifications'));
 const NotificationsPage = lazy(() => import('./pages/notifications'));
 const CallRecordingSettingsPage = lazy(() => import('./pages/settings/call-recording'));
+const WhatsAppBotSettingsPage = lazy(() => import('./pages/settings/whatsapp-bot'));
 const ImportSettingsPage = lazy(() => import('./pages/settings/import'));
 const BulkImportSettingsPage = lazy(() => import('./pages/settings/bulk-import'));
 const BillingSettingsPage = lazy(() => import('./pages/settings/Billing'));
@@ -541,6 +542,7 @@ function AppContent() {
        <Route path="/settings/custom-fields" element={<CustomFieldsSettingsPage />} />
        <Route path="/settings/territories" element={<TerritoriesSettingsPage />} />
        <Route path="/settings/call-recording" element={<CallRecordingSettingsPage />} />
+       <Route path="/settings/whatsapp-bot" element={<WhatsAppBotSettingsPage />} />
        <Route path="/settings/import" element={<ImportSettingsPage />} />
        <Route path="/settings/bulk-import" element={<BulkImportSettingsPage />} />
        <Route path="/settings/billing" element={<BillingSettingsPage />} />
