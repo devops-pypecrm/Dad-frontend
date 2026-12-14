@@ -114,17 +114,6 @@ const menuGroups = [
     ]
   },
   {
-    title: "AI Insights",
-    items: [
-      { title: "Insights Overview", href: "/ai-insights/overview", icon: BrainCircuit, role: "admin" },
-      { title: "Team Performance", href: "/ai-insights/team", icon: TeamIcon, role: "admin" },
-      { title: "Pipeline & Leads", href: "/ai-insights/pipeline", icon: Workflow, role: "admin" },
-      { title: "Customer Feedback", href: "/ai-insights/feedback", icon: HeartPulse, role: "admin" },
-      { title: "Ask AI", href: "/ai-insights/chat", icon: MessagesSquare, role: "admin" },
-      { title: "AI Settings", href: "/ai-insights/settings", icon: SlidersHorizontal, role: "admin" },
-    ]
-  },
-  {
     title: "Sales Engine",
     items: [
       { title: "Leads", href: "/leads", icon: Users },
@@ -142,6 +131,16 @@ const menuGroups = [
     ]
   },
   {
+    title: "Productivity",
+    items: [
+      { title: "Follow-ups", href: "/follow-ups", icon: ListChecks },
+      { title: "Calendar", href: "/calendar", icon: CalendarDays },
+      // { title: "Goals", href: "/goals", icon: Trophy, role: "org_admin" },
+      { title: "Reports", href: "/reports", icon: FileText },
+      // { title: "AI Writer", href: "/ai-writer", icon: Sparkles, role: "org_admin" },
+    ]
+  },
+  {
     title: "Marketing",
     items: [
       { title: "Campaigns", href: "/marketing", icon: Megaphone, role: "admin" },
@@ -149,6 +148,17 @@ const menuGroups = [
       { title: "SMS", href: "/marketing/sms", icon: Smartphone, role: "admin" },
       { title: "Web Forms", href: "/marketing/forms", icon: FileInput, role: "admin" },
       { title: "Email Lists", href: "/marketing/lists", icon: Mail, role: "admin" },
+    ]
+  },
+  {
+    title: "AI Insights",
+    items: [
+      { title: "Insights Overview", href: "/ai-insights/overview", icon: BrainCircuit, role: "admin" },
+      { title: "Team Performance", href: "/ai-insights/team", icon: TeamIcon, role: "admin" },
+      { title: "Pipeline & Leads", href: "/ai-insights/pipeline", icon: Workflow, role: "admin" },
+      { title: "Customer Feedback", href: "/ai-insights/feedback", icon: HeartPulse, role: "admin" },
+      { title: "Ask AI", href: "/ai-insights/chat", icon: MessagesSquare, role: "admin" },
+      { title: "AI Settings", href: "/ai-insights/settings", icon: SlidersHorizontal, role: "admin" },
     ]
   },
   {
@@ -219,16 +229,6 @@ const menuGroups = [
     ]
   },
   {
-    title: "Productivity",
-    items: [
-      { title: "Follow-ups", href: "/follow-ups", icon: ListChecks },
-      { title: "Calendar", href: "/calendar", icon: CalendarDays },
-      // { title: "Goals", href: "/goals", icon: Trophy, role: "org_admin" },
-      { title: "Reports", href: "/reports", icon: FileText },
-      // { title: "AI Writer", href: "/ai-writer", icon: Sparkles, role: "org_admin" },
-    ]
-  },
-  {
     title: "Scheduling",
     items: [
       { title: "Event Types", href: "/scheduling/event-types", icon: SchedulingEmoji, role: undefined },
@@ -258,7 +258,7 @@ const menuGroups = [
       { title: "Settings", href: "/settings", icon: Settings },
       { title: "Report Issue", href: "/issues", icon: Bug },
     ]
-  }
+  },
 ];
 
 interface SidebarProps {
