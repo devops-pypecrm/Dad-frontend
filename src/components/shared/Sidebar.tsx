@@ -74,6 +74,11 @@ import {
   MessagesSquare,
   SlidersHorizontal,
   PartyPopper,
+  TreePine,
+  TreeDeciduous,
+  Gift,
+  Star,
+  Candy,
 } from "lucide-react";
 import { WhatsAppLogo } from "@/components/icons/BrandLogos";
 import Logo from "./Logo";
@@ -85,6 +90,17 @@ import { clearAndroidToken } from "@/utils/androidBridge";
 import { useSocket } from "@/contexts/useSocket";
 
 // Emoji icon so the scheduling section stands apart from the line icons
+/** Christmas-theme swaps: only icons whose meaning survives (tree = home, gift = products, star = goals, bell = announce...). */
+const XMAS_ICONS = new Map<unknown, unknown>([
+  [LayoutDashboard, TreePine], [Package, Gift], [Trophy, Star], [Target, Star],
+  [Megaphone, BellRing], [Sprout, TreeDeciduous], [Percent, Candy],
+]);
+
+const XIcon = ({ icon, xmas, ...props }: { icon: any; xmas: boolean; className?: string }) => {
+  const Icon = (xmas && XMAS_ICONS.get(icon)) || icon;
+  return <Icon {...props} />;
+};
+
 const SchedulingEmoji = ({ className }: { className?: string }) => (
   <span className={cn("inline-flex items-center justify-center text-[13px] leading-none", className)} aria-hidden>🗓️</span>
 );
@@ -640,7 +656,7 @@ export function SidebarContent({ isCollapsed, setIsCollapsed }: SidebarProps) {
                               isActive ? "bg-sidebar-active text-white" : "text-sidebar-text/70 hover:text-sidebar-text hover:bg-sidebar-hover/40"
                             )}
                           >
-                            <item.icon className={cn(
+                            <XIcon icon={item.icon} xmas={xmas} className={cn(
                               "h-4 w-4 shrink-0 transition-colors stroke-[1.75]",
                               isActive ? "text-white" : "text-sidebar-text/60 group-hover:text-sidebar-text"
                             )} />
@@ -681,7 +697,7 @@ export function SidebarContent({ isCollapsed, setIsCollapsed }: SidebarProps) {
                         isCollapsed && "justify-center px-0 w-12 h-12 mx-auto"
                       )}
                     >
-                      <item.icon className={cn(
+                      <XIcon icon={item.icon} xmas={xmas} className={cn(
                         "h-5 w-5 shrink-0 transition-colors stroke-[1.75]",
                         isActive ? "text-white" : "text-sidebar-text/70 group-hover:text-sidebar-text"
                       )} />
