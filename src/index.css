@@ -1234,7 +1234,7 @@ html.xmas.dark {
 }
 
 /* sidebar: floating rounded panel with a green glow, as in the design */
-html.xmas .sb-outer { background: transparent; padding: 6px 12px 6px 6px; }
+html.xmas .sb-outer { background: hsl(var(--background)); padding: 6px 12px 6px 6px; }
 html.xmas .sb-root:not(.w-20) { width: 100%; }
 html.xmas .sb-root {
   border: 1px solid hsl(142 70% 50% / .55); border-radius: 2rem;
