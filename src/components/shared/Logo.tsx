@@ -2,6 +2,8 @@ import { cn } from "@/lib/utils";
 import logoLight from "@/assets/logo-light.png";
 import logoDark from "@/assets/logo-dark.png";
 import logoWhite from "@/assets/logo-white.png";
+import { SantaHat } from "@/components/christmas/ChristmasArt";
+import { useChristmasTheme } from "@/hooks/useChristmasTheme";
 
 interface LogoProps {
   className?: string;
@@ -28,6 +30,8 @@ const Logo = ({ className, size = "md", showText = true, variant = "auto" }: Log
     xl: "text-xl",
   };
 
+  const xmas = useChristmasTheme();
+
   if (variant === "onColor") {
     return (
       <div className={cn("flex items-center gap-2", className)}>
@@ -53,6 +57,7 @@ const Logo = ({ className, size = "md", showText = true, variant = "auto" }: Log
   return (
     <div className={cn("flex items-center gap-2", className)}>
       <div className={cn("relative", sizeClasses[size])}>
+        {xmas && <SantaHat className="absolute -top-3 -left-2.5 h-5 w-6 -rotate-12 z-10 drop-shadow" />}
         {/* Light Mode Logo (Visible in Light Mode, Hidden in Dark Mode) */}
         <img
           src={logoLight}
@@ -69,7 +74,7 @@ const Logo = ({ className, size = "md", showText = true, variant = "auto" }: Log
       {showText && (
         <span
           className={cn(
-            "font-extrabold tracking-tighter text-black",
+            "logo-word font-extrabold tracking-tighter text-black",
             textClasses[size]
           )}
           style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}

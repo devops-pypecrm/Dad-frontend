@@ -23,6 +23,8 @@ import { SocketProvider } from './contexts/SocketContext';
 import { CurrencyProvider } from './contexts/CurrencyContext';
 import SSOCallback from './pages/SSOCallback';
 import { socketService } from './services/socketService';
+import ChristmasEffects from './components/christmas/ChristmasEffects';
+const AppearanceSettingsPage = lazy(() => import('./pages/super-admin/appearance'));
 
 
 // Lazy load secondary pages
@@ -595,6 +597,7 @@ function AppContent() {
        <Route path="/super-admin" element={<SuperAdminDashboard />} />
        <Route path="/super-admin/organisation/:id" element={<OrganisationDetailPage />} />
        <Route path="/super-admin/seo" element={<SeoSettingsPage />} />
+       <Route path="/super-admin/appearance" element={<AppearanceSettingsPage />} />
        <Route path="/super-admin/billing" element={<SuperAdminBillingPage />} />
        <Route path="/super-admin/restore" element={<SuperAdminRestorePage />} />
        <Route path="/super-admin/issues" element={<SuperAdminIssuesPage />} />
@@ -683,6 +686,7 @@ function App() {
     <CurrencyProvider>
      <QueryClientProvider client={queryClient}>
       <AppContent />
+      <ChristmasEffects />
       <ThemedToaster />
      </QueryClientProvider>
     </CurrencyProvider>

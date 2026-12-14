@@ -73,9 +73,12 @@ import {
   HeartPulse,
   MessagesSquare,
   SlidersHorizontal,
+  PartyPopper,
 } from "lucide-react";
 import { WhatsAppLogo } from "@/components/icons/BrandLogos";
 import Logo from "./Logo";
+import { SidebarScene } from "@/components/christmas/ChristmasArt";
+import { useChristmasTheme } from "@/hooks/useChristmasTheme";
 import { memo, useState, useEffect } from "react";
 import { api } from "@/services/api";
 import { clearAndroidToken } from "@/utils/androidBridge";
@@ -319,6 +322,7 @@ export function SidebarContent({ isCollapsed, setIsCollapsed }: SidebarProps) {
   const location = useLocation();
   const navigate = useNavigate();
   const pathname = location.pathname;
+  const xmas = useChristmasTheme();
 
   const [user, setUser] = useState(() => {
     const userStr = localStorage.getItem('userInfo');
@@ -411,7 +415,7 @@ export function SidebarContent({ isCollapsed, setIsCollapsed }: SidebarProps) {
 
   return (
     <div className={cn(
-      "flex flex-col h-full bg-sidebar-bg text-sidebar-text transition-all duration-300 border-r border-sidebar-border overflow-hidden",
+      "sb-root flex flex-col h-full bg-sidebar-bg text-sidebar-text transition-all duration-300 border-r border-sidebar-border overflow-hidden",
       isCollapsed ? "w-20" : "w-64"
     )}>
       {/* Logo & Toggle - Fixed Height Section */}
@@ -496,6 +500,14 @@ export function SidebarContent({ isCollapsed, setIsCollapsed }: SidebarProps) {
               )}>
                 <Globe className={cn("h-5 w-5 shrink-0 transition-colors stroke-[1.75]", pathname.startsWith('/super-admin/seo') ? "text-white" : "text-sidebar-text/70 group-hover:text-sidebar-text")} />
                 {!isCollapsed && <span>SEO Panel</span>}
+              </Link>
+              <Link to="/super-admin/appearance" className={cn(
+                "group flex items-center gap-3 rounded-[10px] px-4 py-3 text-sm font-medium transition-all duration-200",
+                pathname.startsWith('/super-admin/appearance') ? "bg-sidebar-active text-white" : "text-sidebar-text/80 hover:text-sidebar-text hover:bg-sidebar-hover",
+                isCollapsed && "justify-center px-0 w-12 h-12 mx-auto"
+              )}>
+                <PartyPopper className={cn("h-5 w-5 shrink-0 transition-colors stroke-[1.75]", pathname.startsWith('/super-admin/appearance') ? "text-white" : "text-sidebar-text/70 group-hover:text-sidebar-text")} />
+                {!isCollapsed && <span>Appearance</span>}
               </Link>
               <Link to="/super-admin?tab=roles" className={cn(
                 "group flex items-center gap-3 rounded-[10px] px-4 py-3 text-sm font-medium transition-all duration-200",
@@ -707,6 +719,8 @@ export function SidebarContent({ isCollapsed, setIsCollapsed }: SidebarProps) {
         </div>
       )}
 
+      {xmas && !isCollapsed && <SidebarScene className="xmas-scene" />}
+
       {/* Footer - Fixed Height Section */}
       <div className="p-4 border-t border-sidebar-border bg-sidebar-bg mt-auto shrink-0">
         <div className="flex items-center gap-3">
@@ -758,7 +772,7 @@ export function SidebarContent({ isCollapsed, setIsCollapsed }: SidebarProps) {
 function SidebarComponent({ className, isCollapsed, setIsCollapsed }: SidebarProps & { className?: string }) {
   return (
     <div className={cn(
-      "flex flex-col bg-sidebar-bg relative h-full lg:h-screen transition-all duration-300",
+      "sb-outer flex flex-col bg-sidebar-bg relative h-full lg:h-screen transition-all duration-300",
       isCollapsed ? "w-20" : "w-full lg:w-64",
       className
     )}>

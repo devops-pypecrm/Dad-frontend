@@ -1168,3 +1168,103 @@ body.happilee-theme {
 
 /* Suspended organisation: everything inside the page that was switched off looks and feels switched off */
 .org-suspended [data-suspended-locked] { cursor: not-allowed !important; opacity: 0.55; }
+
+
+/* =====================================================================
+   Christmas theme. Active only while <html> has the `xmas` class, which
+   ChristmasEffects toggles from the super-admin switch (GET /api/theme).
+   Unlayered on purpose: it must win over Tailwind utilities and the
+   base-layer tokens. Light and dark mode both get a variant.
+   ===================================================================== */
+html.xmas {
+  --background: 150 28% 96%;
+  --foreground: 160 45% 8%;
+  --card: 0 0% 100%;
+  --card-foreground: 160 45% 8%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 160 45% 8%;
+  --primary: 153 64% 24%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 150 25% 93%;
+  --secondary-foreground: 160 45% 8%;
+  --muted: 150 20% 90%;
+  --muted-foreground: 158 14% 38%;
+  --accent: 150 35% 90%;
+  --accent-foreground: 160 45% 12%;
+  --destructive: 0 72% 48%;
+  --border: 150 18% 86%;
+  --input: 150 18% 86%;
+  --ring: 153 64% 30%;
+  --success: 142 70% 36%;
+  --warning: 43 96% 50%;
+  --radius: 1.75rem;
+  --sidebar-bg: 158 62% 10%;
+  --sidebar-text: 140 25% 96%;
+  --sidebar-active: 142 70% 45%;
+  --sidebar-hover: 158 40% 17%;
+  --sidebar-border: 152 40% 24%;
+  --chart-1: 142 70% 38%;
+  --chart-2: 0 75% 50%;
+  --chart-3: 43 96% 50%;
+  --chart-4: 170 70% 36%;
+  --chart-5: 142 70% 45%;
+}
+html.xmas.dark {
+  --background: 160 55% 4%;
+  --foreground: 140 20% 96%;
+  --card: 160 40% 7%;
+  --card-foreground: 140 20% 96%;
+  --popover: 160 40% 8%;
+  --popover-foreground: 140 20% 96%;
+  --primary: 142 70% 45%;
+  --primary-foreground: 160 60% 6%;
+  --secondary: 158 30% 12%;
+  --secondary-foreground: 140 20% 96%;
+  --muted: 158 28% 13%;
+  --muted-foreground: 150 12% 66%;
+  --accent: 158 30% 14%;
+  --accent-foreground: 140 20% 96%;
+  --destructive: 0 70% 45%;
+  --border: 156 30% 16%;
+  --input: 156 30% 16%;
+  --ring: 142 70% 45%;
+  --sidebar-bg: 160 62% 7%;
+  --sidebar-hover: 158 40% 14%;
+  --sidebar-border: 152 40% 20%;
+}
+
+/* sidebar: floating rounded panel with a green glow, as in the design */
+html.xmas .sb-outer { background: transparent; padding: 12px; }
+html.xmas .sb-root:not(.w-20) { width: 100%; }
+html.xmas .sb-root {
+  border: 1px solid hsl(142 70% 50% / .55); border-radius: 2rem;
+  background: radial-gradient(120% 55% at 18% 0%, hsl(158 60% 17%) 0%, transparent 62%), linear-gradient(180deg, hsl(158 62% 11%), hsl(160 66% 6%));
+  box-shadow: 0 0 0 1px hsl(142 70% 45% / .14), 0 22px 50px -14px hsl(160 70% 4% / .65), 0 0 30px -6px hsl(142 70% 45% / .4);
+}
+html.xmas .sb-root .logo-word { color: #fff; }
+html.xmas .sb-root img.dark\:hidden { display: none; }
+html.xmas .sb-root img.hidden { display: block; }
+html.xmas .sb-root nav div.uppercase { color: hsl(142 70% 55%); font-size: 11px; font-weight: 700; letter-spacing: .22em; }
+html.xmas .sb-root nav a { border-radius: 9999px; }
+html.xmas .sb-root nav a.bg-sidebar-active {
+  background: linear-gradient(180deg, #fff, #e4f3e9); color: #0b3d27 !important; font-weight: 650;
+  box-shadow: 0 0 22px hsl(142 70% 55% / .35), inset 0 -1px 0 hsl(150 30% 80%);
+}
+html.xmas .sb-root nav a.bg-sidebar-active svg { color: #0b3d27 !important; }
+html.xmas .sb-root > div:last-child { border-radius: 0 0 2rem 2rem; background: hsl(160 66% 6% / .6); border-color: hsl(152 40% 20%); }
+html.xmas .sb-root .xmas-scene { display: block; width: 100%; height: 6.5rem; flex: none; margin-top: auto; pointer-events: none; }
+
+/* app chrome: soft green-tinted shadows and rounder shapes (applies to light and dark) */
+html.xmas .finance-card, html.xmas [class*="rounded-xl"][class*="bg-card"], html.xmas [class*="rounded-2xl"][class*="bg-card"] { box-shadow: 0 10px 34px -14px hsl(153 64% 18% / .25); }
+html.xmas.dark .finance-card { box-shadow: 0 10px 34px -14px hsl(142 70% 20% / .35); border: 1px solid hsl(156 30% 16%); }
+html.xmas header, html.xmas .bg-card.border-b { border-color: hsl(150 30% 84%); }
+html.xmas.dark header, html.xmas.dark .bg-card.border-b { border-color: hsl(156 30% 16%); }
+html.xmas button[class*="bg-primary"], html.xmas a[class*="bg-primary"] { border-radius: 9999px; }
+html.xmas ::selection { background: hsl(142 70% 45% / .3); }
+
+/* string of lights along the top edge */
+.xmas-lights { height: 16px; }
+.xmas-lights::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: #14532d; opacity: .6; }
+.xmas-lights i { display: block; width: 7px; height: 11px; margin-top: 1px; border-radius: 50% 50% 55% 55% / 45% 45% 60% 60%; box-shadow: 0 0 9px 1px currentColor; animation: xmasTwinkle 1.9s ease-in-out infinite; }
+@keyframes xmasTwinkle { 0%, 100% { opacity: .95; } 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .xmas-lights i { animation: none; } }
