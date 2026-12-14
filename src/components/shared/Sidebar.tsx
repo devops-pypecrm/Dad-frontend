@@ -74,7 +74,7 @@ import {
   MessagesSquare,
   SlidersHorizontal,
   PartyPopper,
-  TreePine,
+  Snowflake,
   TreeDeciduous,
   Gift,
   Star,
@@ -82,7 +82,7 @@ import {
 } from "lucide-react";
 import { WhatsAppLogo } from "@/components/icons/BrandLogos";
 import Logo from "./Logo";
-import { SidebarScene } from "@/components/christmas/ChristmasArt";
+import { SidebarScene, TwoSnowmen } from "@/components/christmas/ChristmasArt";
 import { useChristmasTheme } from "@/hooks/useChristmasTheme";
 import { memo, useState, useEffect } from "react";
 import { api } from "@/services/api";
@@ -90,10 +90,10 @@ import { clearAndroidToken } from "@/utils/androidBridge";
 import { useSocket } from "@/contexts/useSocket";
 
 // Emoji icon so the scheduling section stands apart from the line icons
-/** Christmas-theme swaps: only icons whose meaning survives (tree = home, gift = products, star = goals, bell = announce...). */
+/** Christmas-theme swaps: only icons whose meaning survives (snowflake = dashboard, gift = products, star = goals, bell = announce...). */
 const XMAS_ICONS = new Map<unknown, unknown>([
-  [LayoutDashboard, TreePine], [Package, Gift], [Trophy, Star], [Target, Star],
-  [Megaphone, BellRing], [Sprout, TreeDeciduous], [Percent, Candy],
+  [LayoutDashboard, Snowflake], [Package, Gift], [Trophy, Star], [Target, Star],
+  [Megaphone, BellRing], [Users, TwoSnowmen], [Sprout, TreeDeciduous], [Percent, Candy],
 ]);
 
 const XIcon = ({ icon, xmas, ...props }: { icon: any; xmas: boolean; className?: string }) => {
