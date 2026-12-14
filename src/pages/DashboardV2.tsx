@@ -1,5 +1,6 @@
 import { useState, type DragEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { useTheme } from "next-themes";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowUpRight, Eye, EyeOff, GripVertical, LayoutGrid, Plus, RotateCcw, Check } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -52,7 +53,7 @@ interface CardDef {
 /* ---------- KPI cards (same data as the old KPI strip) ---------- */
 
 function Chip({ children, tone = "good" }: { children: ReactNode; tone?: "good" | "bad" | "mute" }) {
-  const cls = tone === "good" ? "bg-lime-300/90 text-lime-950" : tone === "bad" ? "bg-rose-400/90 text-rose-950" : "bg-white/15 text-white/80";
+  const cls = tone === "good" ? "bg-lime-300/90 text-lime-950" : tone === "bad" ? "bg-rose-400/90 text-rose-950" : "bg-foreground/15 text-foreground/80";
   return <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${cls}`}>{children}</span>;
 }
 
@@ -70,7 +71,7 @@ function HeroCard({ range, branchId }: { range: DateRangeValue; branchId?: strin
       </div>
       <div className="mt-6 flex flex-wrap gap-2.5">
         <Link to={withDashboardFilters("/reports/expected-revenue", { range, branchId })} className="rounded-full bg-black px-5 py-2.5 text-sm font-semibold text-white transition hover:scale-[1.03]">View report</Link>
-        <Link to={withDashboardFilters("/opportunities", { range, branchId, extraParams: { stage: "expected", view: "list" } })} className="rounded-full bg-white/80 px-5 py-2.5 text-sm font-semibold text-emerald-950 transition hover:bg-white">Open pipeline</Link>
+        <Link to={withDashboardFilters("/opportunities", { range, branchId, extraParams: { stage: "expected", view: "list" } })} className="inline-flex items-center gap-2 rounded-full bg-white/85 py-1.5 pl-5 pr-1.5 text-sm font-semibold text-emerald-950 transition hover:bg-white">Open pipeline<span className="grid h-8 w-8 place-items-center rounded-full bg-black text-white"><ArrowUpRight className="h-4 w-4" /></span></Link>
       </div>
     </div>
   );
@@ -80,17 +81,17 @@ function Kpi({ label, value, chip, hint, to, loading }: { label: string; value: 
   return (
     <Link to={to} className="group flex h-full min-h-[118px] flex-col justify-between rounded-[1.75rem] p-5">
       <div className="flex items-center justify-between">
-        <span className="text-sm text-white/70">{label}</span>
-        <ArrowUpRight className="h-4 w-4 text-white/40 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white" />
+        <span className="text-sm text-foreground/70">{label}</span>
+        <span className="dash-round-btn h-8 w-8 transition group-hover:scale-110"><ArrowUpRight className="h-4 w-4" /></span>
       </div>
       <div>
-        {loading ? <Skeleton className="h-9 w-24 bg-white/10" /> : (
+        {loading ? <Skeleton className="h-9 w-24 bg-foreground/10" /> : (
           <div className="flex items-end justify-between gap-2">
-            <span className="text-3xl font-semibold tracking-tight text-white">{value}</span>
+            <span className="text-3xl font-semibold tracking-tight text-foreground">{value}</span>
             {chip}
           </div>
         )}
-        <p className="mt-1 text-[11px] text-white/45">{hint}</p>
+        <p className="mt-1 text-[11px] text-foreground/45">{hint}</p>
       </div>
     </Link>
   );
@@ -148,6 +149,8 @@ export default function DashboardV2() {
   const [editing, setEditing] = useState(false);
   const [dragId, setDragId] = useState<string | null>(null);
   const [overId, setOverId] = useState<string | null>(null);
+  const { resolvedTheme } = useTheme();
+  const isDark = resolvedTheme === "dark";
   const { tier } = useDashboardRoleTier();
   const firstName = (getUserInfo() as { firstName?: string } | null)?.firstName || "";
 
@@ -163,40 +166,44 @@ export default function DashboardV2() {
   const onDrop = (e: DragEvent, to: string) => { e.preventDefault(); if (dragId) move(dragId, to); setDragId(null); setOverId(null); };
 
   return (
-    <div className="dash-canvas dark relative overflow-hidden rounded-[2rem] p-4 text-white animate-in fade-in duration-500 sm:p-7">
+    <div className={`dash-canvas ${isDark ? "dark dash-dark" : "dash-light"} relative overflow-hidden rounded-[2rem] p-4 text-foreground animate-in fade-in duration-500 sm:p-7`}>
       <div className="relative z-10 space-y-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <h1 className="text-3xl font-semibold tracking-tight sm:text-5xl">My Dashboard</h1>
-            <p className="mt-1.5 text-sm text-white/55">{firstName ? `Welcome back, ${firstName}. ` : ""}Here&apos;s what&apos;s happening with your CRM today.</p>
+            <p className="mt-1.5 text-sm text-foreground/55">{firstName ? `Welcome back, ${firstName}. ` : ""}Here&apos;s what&apos;s happening with your CRM today.</p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-2 rounded-2xl bg-white/[0.07] p-1.5 ring-1 ring-white/10 backdrop-blur">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="dash-nav">
               <Select value={branchId} onValueChange={setBranchId}>
-                <SelectTrigger className="h-9 w-[140px] rounded-xl border-0 bg-white/10 text-xs text-white focus:ring-0 focus:ring-offset-0"><SelectValue placeholder="Branch" /></SelectTrigger>
-                <SelectContent className="rounded-xl">
+                <SelectTrigger className="dash-nav-btn h-9 w-[138px] border-0 text-xs focus:ring-0 focus:ring-offset-0"><SelectValue placeholder="Branch" /></SelectTrigger>
+                <SelectContent className="rounded-2xl">
                   <SelectItem value="all">All Branches</SelectItem>
                   {branches.map((b) => <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>)}
                 </SelectContent>
               </Select>
               <DateRangeDropdown value={range} onChange={setRange} variant="accent" presets={["allTime", "thisMonth", "lastMonth", "custom"]} />
             </div>
-            <button onClick={() => setEditing((v) => !v)} className={`inline-flex h-12 items-center gap-2 rounded-2xl px-4 text-sm font-medium ring-1 transition ${editing ? "bg-lime-300 text-lime-950 ring-lime-300" : "bg-white/[0.07] text-white ring-white/10 hover:bg-white/15"}`}>
-              {editing ? <><Check className="h-4 w-4" /> Done</> : <><LayoutGrid className="h-4 w-4" /> Customize</>}
+            <button
+              onClick={() => setEditing((v) => !v)}
+              aria-label={editing ? "Finish customizing" : "Customize dashboard"}
+              className={`dash-round-btn h-11 ${editing ? "dash-round-on w-auto gap-2 px-4" : "w-11"}`}
+            >
+              {editing ? <><Check className="h-4 w-4" /><span className="text-sm font-medium">Done</span></> : <LayoutGrid className="h-[18px] w-[18px]" />}
             </button>
           </div>
         </div>
 
         {editing && (
-          <div className="rounded-2xl border border-white/10 bg-white/[0.05] p-4 backdrop-blur">
+          <div className="rounded-2xl border border-foreground/10 bg-foreground/[0.05] p-4 backdrop-blur">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-sm text-white/70">Drag cards to reorder. Use the eye to hide a card; hidden cards wait below so you can add them back.</p>
-              <button onClick={reset} className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs text-white/80 hover:bg-white/20"><RotateCcw className="h-3.5 w-3.5" /> Reset layout</button>
+              <p className="text-sm text-foreground/70">Drag cards to reorder. Use the eye to hide a card; hidden cards wait below so you can add them back.</p>
+              <button onClick={reset} className="inline-flex items-center gap-1.5 rounded-full bg-foreground/10 px-3 py-1.5 text-xs text-foreground/80 hover:bg-foreground/20"><RotateCcw className="h-3.5 w-3.5" /> Reset layout</button>
             </div>
             {tray.length > 0 && (
               <div className="mt-3 flex flex-wrap gap-2">
                 {tray.map((c) => (
-                  <button key={c.id} onClick={() => toggle(c.id)} className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-white/25 px-3 py-1.5 text-xs text-white/80 hover:border-lime-300 hover:text-lime-200"><Plus className="h-3.5 w-3.5" />{c.title}</button>
+                  <button key={c.id} onClick={() => toggle(c.id)} className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-foreground/25 px-3 py-1.5 text-xs text-foreground/80 hover:border-lime-300 hover:text-lime-500"><Plus className="h-3.5 w-3.5" />{c.title}</button>
                 ))}
               </div>
             )}
@@ -230,7 +237,7 @@ export default function DashboardV2() {
         </div>
 
         {shown.length === 0 && (
-          <div className="rounded-2xl border border-dashed border-white/20 p-10 text-center text-white/60"><Eye className="mx-auto mb-2 h-6 w-6" />All cards are hidden. Press Customize to add some back.</div>
+          <div className="rounded-2xl border border-dashed border-foreground/20 p-10 text-center text-foreground/60"><Eye className="mx-auto mb-2 h-6 w-6" />All cards are hidden. Press Customize to add some back.</div>
         )}
       </div>
     </div>

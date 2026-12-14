@@ -1275,20 +1275,56 @@ html.xmas:not(.dark) button[class*="bg-primary"], html.xmas:not(.dark) a[class*=
 /* snow drift along the bottom edge of the viewport */
 html.xmas:not(.dark) body::after { content: ''; position: fixed; left: 0; right: 0; bottom: 0; height: 70px; z-index: 5; pointer-events: none; background: radial-gradient(60% 100% at 25% 100%, #fff 0, rgba(255, 255, 255, .0) 70%), radial-gradient(55% 90% at 78% 100%, #fff 0, rgba(255, 255, 255, 0) 70%); opacity: .85; }
 
-/* ---- Dashboard: dark glass bento canvas (scoped; the wrapper also carries .dark so child widgets use dark tokens) ---- */
-.dash-canvas {
-  background: radial-gradient(60% 50% at 85% 0%, hsl(262 60% 34% / .45), transparent 70%), radial-gradient(55% 50% at 0% 100%, hsl(152 70% 28% / .45), transparent 70%), linear-gradient(180deg, hsl(228 30% 9%), hsl(228 34% 5%));
+/* ---- Dashboard: glass bento canvas (dark + light variants; wrapper gets .dark only in dark mode) ---- */
+.dash-canvas { position: relative; }
+.dash-dark {
+  background: radial-gradient(60% 50% at 85% 0%, hsl(262 60% 34% / .5), transparent 70%), radial-gradient(55% 50% at 0% 100%, hsl(152 70% 28% / .4), transparent 70%), linear-gradient(180deg, hsl(228 30% 9%), hsl(228 34% 5%));
   box-shadow: 0 30px 70px -30px hsl(228 50% 4% / .7), inset 0 0 0 1px hsl(0 0% 100% / .07);
 }
-.dash-card { border-radius: 1.75rem; background: hsl(0 0% 100% / .055); box-shadow: inset 0 0 0 1px hsl(0 0% 100% / .09), 0 14px 34px -22px #000; backdrop-filter: blur(14px); overflow: hidden; }
-.dash-card:has(> a):hover { background: hsl(0 0% 100% / .09); }
+.dash-light {
+  background: radial-gradient(55% 45% at 90% 0%, hsl(262 80% 88% / .8), transparent 70%), radial-gradient(50% 45% at 0% 100%, hsl(150 70% 86% / .8), transparent 70%), linear-gradient(180deg, #f4f1fb, #eef3f6);
+  box-shadow: 0 30px 60px -34px hsl(250 40% 40% / .35), inset 0 0 0 1px hsl(0 0% 100% / .8);
+}
+.dash-card { border-radius: 1.75rem; overflow: hidden; backdrop-filter: blur(14px); }
+.dash-dark .dash-card { background: hsl(0 0% 100% / .055); box-shadow: inset 0 0 0 1px hsl(0 0% 100% / .09), 0 14px 34px -22px #000; }
+.dash-light .dash-card { background: hsl(0 0% 100% / .72); box-shadow: inset 0 0 0 1px hsl(0 0% 100% / .95), 0 18px 36px -26px hsl(250 40% 40% / .35); }
+.dash-dark .dash-card:has(> a):hover { background: hsl(0 0% 100% / .09); }
+.dash-light .dash-card:has(> a):hover { background: #fff; }
 .dash-card > div, .dash-card > section { padding: 1.1rem; }
 .dash-card > a { display: flex; }
 .dash-hero { background: linear-gradient(135deg, #6ee7b7 0%, #a7f3a0 45%, #d9f99d 100%); box-shadow: 0 22px 50px -24px hsl(150 70% 40% / .7); }
-.dash-hero::after { content: ''; position: absolute; right: -60px; bottom: -80px; width: 260px; height: 260px; border-radius: 50%; background: hsl(0 0% 100% / .28); filter: blur(2px); }
-/* old widgets bring their own light-theme surfaces and hard-coded dark text: flatten them onto the glass */
+.dash-hero::after { content: ''; position: absolute; right: -60px; bottom: -80px; width: 260px; height: 260px; border-radius: 50%; background: hsl(0 0% 100% / .28); }
+
+/* controls: pill nav, pill chips, round icon buttons */
+.dash-nav { display: flex; align-items: center; gap: .25rem; padding: .3rem; border-radius: 999px; }
+.dash-dark .dash-nav { background: hsl(0 0% 100% / .07); box-shadow: inset 0 0 0 1px hsl(0 0% 100% / .1); }
+.dash-light .dash-nav { background: hsl(0 0% 100% / .75); box-shadow: inset 0 0 0 1px #fff, 0 8px 20px -14px hsl(250 40% 40% / .4); }
+.dash-canvas .dash-nav button { border-radius: 999px !important; border: 0 !important; box-shadow: none !important; height: 2.25rem; }
+.dash-dark .dash-nav button { background: hsl(0 0% 100% / .08) !important; color: #fff !important; }
+.dash-light .dash-nav button { background: #fff !important; color: #14141f !important; }
+.dash-pill { display: inline-flex; align-items: center; padding: .3rem .8rem; border-radius: 999px; font-size: .72rem; font-weight: 500; }
+.dash-dark .dash-pill { background: hsl(0 0% 100% / .1); color: hsl(0 0% 100% / .8); }
+.dash-light .dash-pill { background: hsl(250 30% 40% / .08); color: hsl(250 20% 30%); }
+.dash-round-btn { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 999px; transition: transform .15s, background .15s; }
+.dash-dark .dash-round-btn { background: hsl(0 0% 100% / .1); color: #fff; box-shadow: inset 0 0 0 1px hsl(0 0% 100% / .12); }
+.dash-light .dash-round-btn { background: #fff; color: #14141f; box-shadow: 0 6px 14px -8px hsl(250 40% 40% / .5); }
+.dash-round-btn:hover { transform: scale(1.08); }
+.dash-canvas .dash-round-on { background: #d9f99d; color: #1a2e05; }
+/* the old widgets' own buttons/selects/links become pills too */
+.dash-canvas .dash-card button[role="combobox"] { border-radius: 999px; border: 0; padding-inline: .9rem; }
+.dash-dark .dash-card button[role="combobox"] { background: hsl(0 0% 100% / .1); color: #fff; }
+.dash-light .dash-card button[role="combobox"] { background: hsl(250 30% 40% / .08); color: #14141f; }
+.dash-canvas .dash-card a[href].font-poppins, .dash-canvas .dash-card a[href][class*="text-primary"] { border-radius: 999px; }
+.dash-canvas .dash-card button:not([role="combobox"])[class*="border"] { border-radius: 999px; border-color: transparent; }
+.dash-dark .dash-card button:not([role="combobox"])[class*="border"] { background: hsl(0 0% 100% / .1); }
+.dash-light .dash-card button:not([role="combobox"])[class*="border"] { background: hsl(250 30% 40% / .08); }
+
+/* old widgets bring light-theme surfaces: flatten them onto the glass */
 .dash-canvas .dash-card [class*="bg-card"], .dash-canvas .dash-card .bg-white, .dash-canvas .dash-card [class*="bg-background"] { background: transparent !important; box-shadow: none; }
-.dash-canvas .dash-card [class*="border-border"] { border-color: hsl(0 0% 100% / .1); }
-.dash-canvas .dash-card .text-black, .dash-canvas .dash-card .text-gray-900, .dash-canvas .dash-card .text-gray-800 { color: #fff; }
-.dash-canvas .dash-card .text-gray-700, .dash-canvas .dash-card .text-gray-600, .dash-canvas .dash-card .text-gray-500 { color: hsl(0 0% 100% / .65); }
-.dash-canvas h1, .dash-canvas h2, .dash-canvas h3 { color: #fff !important; background: none !important; -webkit-text-fill-color: #fff; }
+.dash-canvas .dash-card [class*="border-border"] { border-color: hsl(var(--border) / .6); }
+.dash-dark .dash-card [class*="border-border"] { border-color: hsl(0 0% 100% / .1); }
+.dash-dark .dash-card .text-black, .dash-dark .dash-card .text-gray-900, .dash-dark .dash-card .text-gray-800 { color: #fff; }
+.dash-dark .dash-card .text-gray-700, .dash-dark .dash-card .text-gray-600, .dash-dark .dash-card .text-gray-500 { color: hsl(0 0% 100% / .65); }
+.dash-canvas h1, .dash-canvas h2, .dash-canvas h3 { background: none !important; -webkit-text-fill-color: currentColor; }
+.dash-dark h1, .dash-dark h2, .dash-dark h3 { color: #fff !important; }
+.dash-light h1, .dash-light h2, .dash-light h3 { color: #14141f !important; }

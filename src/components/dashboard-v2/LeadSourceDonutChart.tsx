@@ -1,11 +1,10 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { PieChart as PieChartIcon } from "lucide-react";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip, Legend } from "recharts";
+import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from "recharts";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getLeadSourceAnalytics } from "@/services/analyticsService";
-import { CHART_COLORS, LEAD_SOURCE_COLORS } from "./chartColors";
+import { ChartHead, GlassTip } from "./dashChart";
+import { DASH_PALETTE } from "./chartColors";
 
 const SOURCE_LABELS: Record<string, string> = {
   website: "Website",
@@ -36,7 +35,7 @@ export function LeadSourceDonutChart({ branchId }: { branchId?: string }) {
       .filter((d) => d.value > 0)
       .sort((a, b) => b.value - a.value);
 
-    const maxSlices = Object.keys(LEAD_SOURCE_COLORS).length;
+    const maxSlices = DASH_PALETTE.length;
     if (items.length <= maxSlices) return items;
     const top = items.slice(0, maxSlices - 1);
     const other = items.slice(maxSlices - 1).reduce((sum, i) => sum + i.value, 0);
@@ -46,67 +45,41 @@ export function LeadSourceDonutChart({ branchId }: { branchId?: string }) {
   const total = data.reduce((sum, d) => sum + d.value, 0);
 
   return (
-    <Card className="rounded-[10px] md:rounded-[20px] bg-card border border-border overflow-hidden h-full">
-      <CardHeader className="pb-2">
-        <CardTitle className="text-lg font-medium font-poppins text-black flex items-center gap-2">
-          <PieChartIcon className="h-5 w-5 text-[hsl(var(--chart-5))]" />
-          Lead Source Breakdown
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        {isLoading ? (
-          <Skeleton className="h-[260px] w-full rounded-2xl" />
-        ) : data.length === 0 ? (
-          <div className="h-[200px] flex items-center justify-center text-sm text-muted-foreground">
-            No lead source data yet
+    <div>
+      <ChartHead title="Lead sources" chip="All time" to="/leads" />
+      {isLoading ? (
+        <Skeleton className="h-[240px] w-full rounded-3xl" />
+      ) : data.length === 0 ? (
+        <div className="flex h-[200px] items-center justify-center text-sm text-muted-foreground">No lead source data yet</div>
+      ) : (
+        <div className="flex flex-wrap items-center gap-6 sm:flex-nowrap">
+          <div className="relative mx-auto h-[210px] w-[210px] shrink-0">
+            <ResponsiveContainer width="100%" height="100%" minWidth={1} minHeight={1}>
+              <PieChart>
+                <Pie data={data} dataKey="value" nameKey="name" innerRadius={68} outerRadius={100} paddingAngle={4} cornerRadius={9} stroke="none">
+                  {data.map((entry, i) => <Cell key={entry.id} fill={DASH_PALETTE[i % DASH_PALETTE.length]} />)}
+                </Pie>
+                <Tooltip content={<GlassTip format={(v) => `${v} leads`} />} />
+              </PieChart>
+            </ResponsiveContainer>
+            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+              <span className="font-poppins text-xs text-muted-foreground">Total</span>
+              <span className="font-poppins text-3xl font-semibold text-foreground">{total.toLocaleString()}</span>
+            </div>
           </div>
-        ) : (
-          <ResponsiveContainer width="100%" height={280} minWidth={1} minHeight={1}>
-            <PieChart>
-              <Pie
-                data={data}
-                cx="50%"
-                cy="50%"
-                innerRadius={55}
-                outerRadius={90}
-                paddingAngle={3}
-                dataKey="value"
-                nameKey="name"
-                label={({ cx, cy, midAngle = 0, outerRadius, value }) => {
-                  const RADIAN = Math.PI / 180;
-                  const radius = outerRadius + 16;
-                  const x = cx + radius * Math.cos(-midAngle * RADIAN);
-                  const y = cy + radius * Math.sin(-midAngle * RADIAN);
-                  return (
-                    <text
-                      x={x}
-                      y={y}
-                      textAnchor={x > cx ? "start" : "end"}
-                      dominantBaseline="central"
-                      fontFamily="Poppins, sans-serif"
-                      fontSize={12}
-                      fill="hsl(var(--foreground))"
-                    >
-                      {`${Math.round((value / total) * 100)}%`}
-                    </text>
-                  );
-                }}
-                labelLine={false}
-              >
-                {data.map((entry, index) => (
-                  <Cell key={entry.id} fill={LEAD_SOURCE_COLORS[entry.id] || CHART_COLORS[index % CHART_COLORS.length]} />
-                ))}
-              </Pie>
-              <Tooltip
-                contentStyle={{ backgroundColor: "hsl(var(--card))", borderColor: "hsl(var(--border))", borderRadius: "8px", fontFamily: "Poppins, sans-serif" }}
-                itemStyle={{ color: "hsl(var(--foreground))" }}
-                formatter={(value?: number, name?: string) => [`${value ?? 0} leads`, name ?? ""]}
-              />
-              <Legend verticalAlign="bottom" height={36} wrapperStyle={{ fontSize: 12, fontFamily: "Poppins, sans-serif" }} />
-            </PieChart>
-          </ResponsiveContainer>
-        )}
-      </CardContent>
-    </Card>
+          <ul className="grid flex-1 grid-cols-2 gap-x-5 gap-y-3">
+            {data.map((d, i) => (
+              <li key={d.id} className="flex items-stretch gap-2.5">
+                <span className="w-1 shrink-0 rounded-full" style={{ backgroundColor: DASH_PALETTE[i % DASH_PALETTE.length] }} />
+                <div className="min-w-0">
+                  <p className="truncate font-poppins text-[11px] text-muted-foreground">{d.name}</p>
+                  <p className="font-poppins text-sm font-semibold text-foreground">{Math.round((d.value / total) * 100)}%</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
   );
 }

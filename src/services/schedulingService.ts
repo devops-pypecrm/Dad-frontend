@@ -38,9 +38,11 @@ export const deleteEventType = async (id: string) => (await api.delete(`/schedul
 export const getBookings = async (scope: 'upcoming' | 'past' | 'cancelled'): Promise<Booking[]> => (await api.get(`/scheduling/bookings?scope=${scope}`)).data;
 export const cancelBooking = async (id: string, reason?: string) => (await api.post(`/scheduling/bookings/${id}/cancel`, { reason })).data;
 
-export const getGoogleSchedulingStatus = async (): Promise<{ configured: boolean; connected: boolean; email: string | null }> => (await api.get('/scheduling/google/status')).data;
+export const getGoogleSchedulingStatus = async (): Promise<{ configured: boolean; connected: boolean; email: string | null; scriptConnected?: boolean }> => (await api.get('/scheduling/google/status')).data;
 export const getGoogleSchedulingAuthUrl = async (): Promise<string> => (await api.get('/scheduling/google/auth-url')).data.authUrl;
 export const connectGoogleScheduling = async (code: string) => (await api.post('/scheduling/google/callback', { code })).data;
+export const saveMeetScript = async (data: { url: string; secret: string; shared?: boolean }) => (await api.put('/scheduling/meet-script', data)).data;
+export const removeMeetScript = async () => (await api.delete('/scheduling/meet-script')).data;
 export const disconnectGoogleScheduling = async () => (await api.delete('/scheduling/google')).data;
 
 // Public (no login)

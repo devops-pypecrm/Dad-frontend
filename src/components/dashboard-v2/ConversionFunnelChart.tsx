@@ -1,8 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { Filter } from "lucide-react";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getLeadsByStage } from "@/services/analyticsService";
+import { ChartHead } from "./dashChart";
 
 const MAX_WIDTH_PCT = 100;
 const MIN_WIDTH_PCT = 22;
@@ -17,14 +16,9 @@ export function ConversionFunnelChart({ branchId }: { branchId?: string } = {}) 
   const step = stages.length > 1 ? (MAX_WIDTH_PCT - MIN_WIDTH_PCT) / (stages.length - 1) : 0;
 
   return (
-    <Card className="rounded-[10px] md:rounded-[20px] bg-card border border-border overflow-hidden h-full">
-      <CardHeader className="pb-2">
-        <CardTitle className="text-lg font-medium font-poppins text-black flex items-center gap-2">
-          <Filter className="h-5 w-5 text-[hsl(var(--chart-5))]" />
-          Conversion Funnel
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
+    <div>
+      <ChartHead title="Conversion funnel" chip="Leads" to="/leads" />
+      <div>
         {isLoading ? (
           <Skeleton className="h-[260px] w-full rounded-2xl" />
         ) : stages.length === 0 ? (
@@ -45,7 +39,7 @@ export function ConversionFunnelChart({ branchId }: { branchId?: string } = {}) 
               {stages.map((stage, index) => (
                 <div
                   key={stage.id}
-                  className="h-[22px] rounded-sm"
+                  className="h-[22px] rounded-full opacity-90"
                   style={{ width: `${MAX_WIDTH_PCT - step * index}%`, backgroundColor: stage.color }}
                 />
               ))}
@@ -59,7 +53,7 @@ export function ConversionFunnelChart({ branchId }: { branchId?: string } = {}) 
             </div>
           </div>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }

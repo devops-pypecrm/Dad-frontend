@@ -37,3 +37,12 @@ export const PIPELINE_BUCKET_COLORS: Record<string, string> = {
   closed_won: "hsl(var(--chart-5))",
   closed_lost: "hsl(var(--chart-2))",
 };
+
+// Dashboard glass charts
+export const DASH_PALETTE = ["#f5d547", "#a78bfa", "#60a5fa", "#6ee7a8", "#fb923c", "#f472b6", "#94a3b8"];
+export const AXIS_TICK = { fontFamily: "Poppins, sans-serif", fontSize: 11, fill: "hsl(var(--muted-foreground))" };
+/** Index for the bar that should look "selected": the hovered one, otherwise the tallest. */
+export function pickActive(hover: number | null, values: number[]) {
+  if (hover !== null && hover >= 0 && hover < values.length) return hover;
+  return values.indexOf(Math.max(...values));
+}

@@ -16,6 +16,8 @@ import {
   type EventType, type LocationType,
 } from "@/services/schedulingService";
 import SchedulingHeader from "./SchedulingHeader";
+import MeetScriptCard from "@/components/scheduling/MeetScriptCard";
+import { getUserInfo, isAdmin as isAdminUser } from "@/lib/utils";
 
 
 const LOCATIONS: { value: LocationType; label: string }[] = [
@@ -112,6 +114,8 @@ export default function EventTypesPage() {
         )}
       </div>
 
+      <MeetScriptCard connected={!!google.data?.scriptConnected} isAdmin={isAdminUser(getUserInfo())} onChanged={() => google.refetch()} />
+
       {types.isLoading ? <p className="text-sm text-muted-foreground">Loading…</p> : (types.data?.length ?? 0) === 0 ? (
         <div className="rounded-[10px] border border-dashed border-border p-10 text-center">
           <p className="text-sm text-muted-foreground mb-3">No event types yet. Create one, for example a 30 minute intro call.</p>
@@ -162,7 +166,7 @@ export default function EventTypesPage() {
             {form.locationType !== "google_meet" && (
               <div><Label>Details (phone number, address or link)</Label><Input value={form.locationDetail} onChange={(e) => setForm({ ...form, locationDetail: e.target.value })} /></div>
             )}
-            {form.locationType === "google_meet" && !google.data?.connected && (
+            {form.locationType === "google_meet" && !google.data?.connected && !google.data?.scriptConnected && (
               <p className="text-xs text-amber-600">Connect Google above to get a Meet link automatically. Without it, bookings are confirmed without a link.</p>
             )}
             <div className="grid grid-cols-2 gap-3">

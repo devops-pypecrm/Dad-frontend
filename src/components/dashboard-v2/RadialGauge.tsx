@@ -46,7 +46,7 @@ export function RadialGauge({
         <span className="text-3xl font-medium font-poppins text-foreground leading-none">
           {valueText ?? `${Math.round(pct)}%`}
         </span>
-        {label && <span className="text-[12px] font-poppins text-black mt-1">{label}</span>}
+        {label && <span className="text-[12px] font-poppins text-muted-foreground mt-1">{label}</span>}
       </div>
     </div>
   );
