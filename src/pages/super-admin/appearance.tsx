@@ -39,7 +39,7 @@ export default function AppearanceSettingsPage() {
             <div>
               <CardTitle className="flex items-center gap-2"><PartyPopper className="h-5 w-5 text-red-500" /> Christmas theme</CardTitle>
               <CardDescription className="mt-1.5">
-                Switches every organisation to a festive look: a floating forest-green sidebar with a winter scene, a Santa hat on the logo,
+                Switches every organisation to a festive look: a floating forest-green sidebar with a winter scene, the Christmas logo,
                 twinkling lights, light snowfall and green and red accents in both light and dark mode. Turn it off any time to go back to normal.
               </CardDescription>
             </div>

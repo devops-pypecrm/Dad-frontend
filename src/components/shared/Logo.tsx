@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 import logoLight from "@/assets/logo-light.png";
 import logoDark from "@/assets/logo-dark.png";
 import logoWhite from "@/assets/logo-white.png";
-import { SantaHat } from "@/components/christmas/ChristmasArt";
+import logoChristmas from "@/assets/logo-christmas.png";
 import { useChristmasTheme } from "@/hooks/useChristmasTheme";
 
 interface LogoProps {
@@ -37,7 +37,7 @@ const Logo = ({ className, size = "md", showText = true, variant = "auto" }: Log
       <div className={cn("flex items-center gap-2", className)}>
         <div className={cn("relative", sizeClasses[size])}>
           <img
-            src={logoWhite}
+            src={xmas ? logoChristmas : logoWhite}
             alt="PYPE CRM Logo"
             className="h-full w-full object-contain"
           />
@@ -56,20 +56,17 @@ const Logo = ({ className, size = "md", showText = true, variant = "auto" }: Log
 
   return (
     <div className={cn("flex items-center gap-2", className)}>
-      <div className={cn("relative", sizeClasses[size])}>
-        {xmas && <SantaHat className="absolute -top-3 -left-2.5 h-5 w-6 -rotate-12 z-10 drop-shadow" />}
-        {/* Light Mode Logo (Visible in Light Mode, Hidden in Dark Mode) */}
-        <img
-          src={logoLight}
-          alt="PYPE CRM Logo"
-          className="h-full w-full object-contain dark:hidden"
-        />
-        {/* Dark Mode Logo (Hidden in Light Mode, Visible in Dark Mode) */}
-        <img
-          src={logoDark}
-          alt="PYPE CRM Logo"
-          className="h-full w-full object-contain hidden dark:block"
-        />
+      <div className={cn("relative", sizeClasses[size], xmas && "mx-1")}>
+        {xmas ? (
+          <img src={logoChristmas} alt="PYPE CRM Christmas Logo" className="absolute -inset-1.5 h-[calc(100%+12px)] w-[calc(100%+12px)] max-w-none object-contain" />
+        ) : (
+          <>
+            {/* Light Mode Logo (Visible in Light Mode, Hidden in Dark Mode) */}
+            <img src={logoLight} alt="PYPE CRM Logo" className="h-full w-full object-contain dark:hidden" />
+            {/* Dark Mode Logo (Hidden in Light Mode, Visible in Dark Mode) */}
+            <img src={logoDark} alt="PYPE CRM Logo" className="h-full w-full object-contain hidden dark:block" />
+          </>
+        )}
       </div>
       {showText && (
         <span
