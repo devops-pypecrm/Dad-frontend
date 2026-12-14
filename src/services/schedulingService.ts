@@ -36,6 +36,7 @@ export const createEventType = async (data: Partial<EventType>): Promise<EventTy
 export const updateEventType = async (id: string, data: Partial<EventType>): Promise<EventType> => (await api.put(`/scheduling/event-types/${id}`, data)).data;
 export const deleteEventType = async (id: string) => (await api.delete(`/scheduling/event-types/${id}`)).data;
 export const getBookings = async (scope: 'upcoming' | 'past' | 'cancelled'): Promise<Booking[]> => (await api.get(`/scheduling/bookings?scope=${scope}`)).data;
+export const createBookingMeetLink = async (id: string): Promise<{ meetUrl: string }> => (await api.post(`/scheduling/bookings/${id}/meet-link`)).data;
 export const cancelBooking = async (id: string, reason?: string) => (await api.post(`/scheduling/bookings/${id}/cancel`, { reason })).data;
 
 export const getGoogleSchedulingStatus = async (): Promise<{ configured: boolean; connected: boolean; email: string | null; scriptConnected?: boolean }> => (await api.get('/scheduling/google/status')).data;

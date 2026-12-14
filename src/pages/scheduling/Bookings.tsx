@@ -5,7 +5,7 @@ import { Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { apiErrorMessage } from "@/lib/apiError";
-import { cancelBooking, getBookings } from "@/services/schedulingService";
+import { cancelBooking, createBookingMeetLink, getBookings } from "@/services/schedulingService";
 import SchedulingHeader from "./SchedulingHeader";
 
 type Scope = "upcoming" | "past" | "cancelled";
@@ -23,6 +23,12 @@ export default function BookingsPage() {
     mutationFn: (id: string) => cancelBooking(id),
     onSuccess: () => { toast.success("Cancelled. The invitee was emailed."); qc.invalidateQueries({ queryKey: ["sched-bookings"] }); },
     onError: (e) => toast.error(apiErrorMessage(e, "Could not cancel")),
+  });
+
+  const makeLink = useMutation({
+    mutationFn: (id: string) => createBookingMeetLink(id),
+    onSuccess: (r) => { toast.success("Meet link created"); qc.invalidateQueries({ queryKey: ["sched-bookings"] }); window.open(r.meetUrl, "_blank"); },
+    onError: (e) => toast.error(apiErrorMessage(e, "Could not create the Meet link")),
   });
 
   return (
@@ -57,7 +63,10 @@ export default function BookingsPage() {
                 {b.cancelReason && <p className="text-xs mt-1 text-amber-600">Reason: {b.cancelReason}</p>}
               </div>
               <div className="flex gap-2">
-                {b.meetUrl && <Button size="sm" variant="outline" onClick={() => window.open(b.meetUrl!, "_blank")}><Video className="h-3.5 w-3.5 mr-1" />Join</Button>}
+                {!b.meetUrl && scope === "upcoming" && (
+                  <Button size="sm" variant="outline" disabled={makeLink.isPending} onClick={() => makeLink.mutate(b.id)}><Video className="h-3.5 w-3.5 mr-1" />Create Meet link</Button>
+                )}
+                {b.meetUrl && <Button size="sm" variant="outline" onClick={() => window.open(b.meetUrl!, "_blank")}><Video className="h-3.5 w-3.5 mr-1" />Join Meet</Button>}
                 {scope === "upcoming" && <Button size="sm" variant="outline" disabled={cancel.isPending} onClick={() => confirm(`Cancel the meeting with ${b.inviteeName}?`) && cancel.mutate(b.id)}>Cancel</Button>}
               </div>
             </div>
