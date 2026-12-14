@@ -11,7 +11,7 @@ import { SectionHeading } from "@/components/dashboard-v2/SectionHeading";
 import { apiErrorMessage } from "@/lib/apiError";
 import { getBranches } from "@/services/settingsService";
 import {
-  disconnectBonvoice, getBonvoiceAgents, getBonvoiceConfig, saveBonvoiceAgent, saveBonvoiceConfig, testBonvoice,
+  disconnectBonvoice, saveBonvoiceOptions, getBonvoiceAgents, getBonvoiceConfig, saveBonvoiceAgent, saveBonvoiceConfig, testBonvoice,
   type BonvoiceAgent, type BonvoiceNumber,
 } from "@/services/bonvoiceService";
 
@@ -98,6 +98,11 @@ export default function BonvoiceSettingsPage() {
     },
     onError: (e) => toast.error(apiErrorMessage(e, "Could not save")),
   });
+  const options = useMutation({
+    mutationFn: (createLeadsFromCalls: boolean) => saveBonvoiceOptions({ createLeadsFromCalls }),
+    onSuccess: () => { toast.success("Saved"); refresh(); },
+    onError: (e) => toast.error(apiErrorMessage(e, "Could not save")),
+  });
   const test = useMutation({
     mutationFn: testBonvoice,
     onSuccess: (r) => { toast.success(r.message); refresh(); },
@@ -161,6 +166,22 @@ export default function BonvoiceSettingsPage() {
                 onClick={() => confirm("Disconnect Bonvoice? Calling from the CRM will stop until it is connected again.") && disconnect.mutate()}>Disconnect</Button>}
             </div>
           </div>
+
+          {c?.configured && (
+            <div className={CARD}>
+              <SectionHeading icon={<PhoneCall strokeWidth={1.25} className="h-5 w-5 text-[hsl(var(--chart-5))]" />}>Incoming calls</SectionHeading>
+              <label className="flex items-start gap-3">
+                <Switch checked={!!c.createLeadsFromCalls} disabled={options.isPending} onCheckedChange={(v) => options.mutate(v)} />
+                <span className="text-sm">
+                  Create a lead from incoming calls
+                  <span className="block text-xs text-muted-foreground">
+                    When a new number phones your Bonvoice number, a lead is created. It goes to the agent who answered, or to your assignment rules if nobody did.
+                    Missed calls also notify the owner. Needs the call-updates address below to be set in your Bonvoice panel.
+                  </span>
+                </span>
+              </label>
+            </div>
+          )}
 
           {c?.configured && (
             <div className={CARD}>

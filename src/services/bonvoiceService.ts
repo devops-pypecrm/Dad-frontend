@@ -8,6 +8,7 @@ export interface BonvoiceConfig {
   callerId?: string;
   channelId?: string;
   numbers?: BonvoiceNumber[];
+  createLeadsFromCalls?: boolean;
   webhookUrl?: string | null;
   connectedAt?: string | null;
   lastError?: string | null;
@@ -37,6 +38,8 @@ export const getBonvoiceStatus = async () => (await api.get<{ enabled: boolean }
 export const getBonvoiceConfig = async () => (await api.get<BonvoiceConfig>(`${BASE}/config`)).data;
 export const saveBonvoiceConfig = async (body: { username: string; password?: string; callerId: string; channelId?: string; numbers?: Partial<BonvoiceNumber>[] }) =>
   (await api.put<BonvoiceConfig>(`${BASE}/config`, body)).data;
+export const saveBonvoiceOptions = async (body: { createLeadsFromCalls: boolean }) =>
+  (await api.put<BonvoiceConfig>(`${BASE}/options`, body)).data;
 export const disconnectBonvoice = async () => (await api.delete(`${BASE}/config`)).data;
 export const testBonvoice = async () => (await api.post<{ message: string }>(`${BASE}/test`)).data;
 export const getBonvoiceAgents = async () => (await api.get<BonvoiceAgent[]>(`${BASE}/agents`)).data;
