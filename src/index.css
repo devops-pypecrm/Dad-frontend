@@ -1259,10 +1259,3 @@ html.xmas header, html.xmas .bg-card.border-b { border-color: hsl(150 30% 84%); 
 html.xmas.dark header, html.xmas.dark .bg-card.border-b { border-color: hsl(156 30% 16%); }
 html.xmas button[class*="bg-primary"], html.xmas a[class*="bg-primary"] { border-radius: 9999px; }
 html.xmas ::selection { background: hsl(142 70% 45% / .3); }
-
-/* string of lights along the top edge */
-.xmas-lights { height: 16px; }
-.xmas-lights::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: #14532d; opacity: .6; }
-.xmas-lights i { display: block; width: 7px; height: 11px; margin-top: 1px; border-radius: 50% 50% 55% 55% / 45% 45% 60% 60%; box-shadow: 0 0 9px 1px currentColor; animation: xmasTwinkle 1.9s ease-in-out infinite; }
-@keyframes xmasTwinkle { 0%, 100% { opacity: .95; } 50% { opacity: .35; } }
-@media (prefers-reduced-motion: reduce) { .xmas-lights i { animation: none; } }

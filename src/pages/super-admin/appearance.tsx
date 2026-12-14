@@ -40,7 +40,7 @@ export default function AppearanceSettingsPage() {
               <CardTitle className="flex items-center gap-2"><PartyPopper className="h-5 w-5 text-red-500" /> Christmas theme</CardTitle>
               <CardDescription className="mt-1.5">
                 Switches every organisation to a festive look: a floating forest-green sidebar with a winter scene, the Christmas logo,
-                twinkling lights, light snowfall and green and red accents in both light and dark mode. Turn it off any time to go back to normal.
+                light snowfall and green and red accents in both light and dark mode. Turn it off any time to go back to normal.
               </CardDescription>
             </div>
             <Switch checked={on} disabled={mutation.isPending} onCheckedChange={(v) => mutation.mutate(v)} aria-label="Enable Christmas theme" />

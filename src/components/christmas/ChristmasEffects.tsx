@@ -4,7 +4,7 @@ import { useChristmasTheme } from '@/hooks/useChristmasTheme';
 /**
  * Mounted once at the app root. When a super admin enables the Christmas theme it
  *  - adds the `xmas` class to <html> (the CSS override layer in index.css keys off it),
- *  - draws a string of twinkling lights along the top edge and a light snowfall.
+ *  - draws a light snowfall.
  * Everything is pointer-events: none and the snow pauses when the tab is hidden or the user prefers reduced motion.
  */
 /** Pre-renders one snowflake design onto a small canvas (6-fold symmetry). */
@@ -78,15 +78,6 @@ function Snow() {
   return <canvas ref={ref} aria-hidden="true" className="fixed inset-0 z-[60] h-screen w-screen pointer-events-none" />;
 }
 
-function Lights() {
-  const colors = ['#fde047', '#f87171', '#4ade80', '#60a5fa'];
-  return (
-    <div aria-hidden="true" className="xmas-lights fixed inset-x-0 top-0 z-[61] flex justify-between px-2 pointer-events-none">
-      {Array.from({ length: 36 }, (_, i) => <i key={i} style={{ background: colors[i % 4], color: colors[i % 4], animationDelay: `${(i % 6) * 0.35}s` }} />)}
-    </div>
-  );
-}
-
 export default function ChristmasEffects() {
   const on = useChristmasTheme();
   useEffect(() => {
@@ -94,5 +85,5 @@ export default function ChristmasEffects() {
     return () => document.documentElement.classList.remove('xmas');
   }, [on]);
   if (!on) return null;
-  return <><Snow /><Lights /></>;
+  return <Snow />;
 }
