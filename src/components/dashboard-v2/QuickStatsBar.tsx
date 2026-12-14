@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { useChristmasTheme } from "@/hooks/useChristmasTheme";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowUpRight, ArrowDownRight } from "lucide-react";
 import { getDashboardStats, getSalesForecast } from "@/services/analyticsService";
@@ -53,6 +54,7 @@ export function QuickStatsBar({ range, branchId }: { range: DateRangeValue; bran
     queryFn: () => getSalesForecast(branchId, undefined, range.startDate, range.endDate),
   });
 
+  const xmas = useChristmasTheme();
   const isLoading = statsLoading || forecastLoading;
   const won = stats?.opportunities?.won || 0;
   const lost = stats?.opportunities?.lost || 0;
@@ -101,6 +103,45 @@ export function QuickStatsBar({ range, branchId }: { range: DateRangeValue; bran
       trend: stats?.trends?.revenue,
     },
   ];
+
+  // Christmas theme: sleek separate tiles instead of one divided strip
+  if (xmas) {
+    return (
+      <div className="space-y-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          {tiles.map((tile) => (
+            <Link
+              key={tile.label}
+              to={tile.to}
+              className="group relative flex flex-col gap-2 rounded-2xl border border-border bg-card px-4 py-3.5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-[hsl(var(--chart-5))]/50 hover:shadow-md"
+            >
+              <span className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                <span className={`h-2 w-2 rounded-full ${tile.accent}`} />
+                {tile.label}
+              </span>
+              {isLoading ? (
+                <Skeleton className="h-8 w-20 rounded-md" />
+              ) : (
+                <div className="flex items-end justify-between gap-2">
+                  <span className="text-2xl font-semibold tracking-tight text-foreground">{tile.value}</span>
+                  {typeof tile.trend === "number" && <TrendBadge changePct={tile.trend} />}
+                </div>
+              )}
+            </Link>
+          ))}
+        </div>
+        {!isLoading && (won > 0 || lost > 0) && (
+          <div className="flex items-center gap-3 rounded-2xl border border-border bg-card px-4 py-2.5">
+            <span className="shrink-0 text-[11px] text-muted-foreground">Win Rate (this month)</span>
+            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-destructive/20">
+              <div className="h-full rounded-full bg-emerald-500 transition-all" style={{ width: `${winRate}%` }} />
+            </div>
+            <span className="shrink-0 text-[11px] font-semibold text-emerald-600">{winRate}%</span>
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="rounded-[10px] bg-card border border-border overflow-hidden">
