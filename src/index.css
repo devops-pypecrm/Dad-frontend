@@ -1259,3 +1259,18 @@ html.xmas header, html.xmas .bg-card.border-b { border-color: hsl(150 30% 84%); 
 html.xmas.dark header, html.xmas.dark .bg-card.border-b { border-color: hsl(156 30% 16%); }
 html.xmas button[class*="bg-primary"], html.xmas a[class*="bg-primary"] { border-radius: 9999px; }
 html.xmas ::selection { background: hsl(142 70% 45% / .3); }
+
+/* ---- Christmas, light mode page: snowy mint canvas with green/red festive accents ---- */
+html.xmas:not(.dark) .bg-background {
+  background-image:
+    radial-gradient(60% 45% at 100% 0%, hsl(0 85% 93% / .95), transparent 70%),
+    radial-gradient(55% 50% at 0% 100%, hsl(142 55% 85% / .9), transparent 70%),
+    linear-gradient(180deg, hsl(150 38% 95%), hsl(150 32% 92%));
+}
+html.xmas:not(.dark) .bg-card { border-color: hsl(150 28% 84%); }
+html.xmas:not(.dark) main h1, html.xmas:not(.dark) main h2 { color: hsl(153 64% 17%); }
+html.xmas:not(.dark) .bg-card.border-b { background: linear-gradient(90deg, hsl(150 40% 97%), hsl(0 70% 98.5%) 70%, hsl(150 40% 97%)); border-bottom: 2px solid transparent; border-image: linear-gradient(90deg, hsl(142 60% 40%), hsl(0 70% 52%), hsl(142 60% 40%)) 1; }
+html.xmas:not(.dark) .finance-card, html.xmas:not(.dark) [class*="bg-card"][class*="rounded"] { box-shadow: 0 1px 0 #fff inset, 0 10px 30px -16px hsl(153 64% 18% / .28); }
+html.xmas:not(.dark) button[class*="bg-primary"], html.xmas:not(.dark) a[class*="bg-primary"] { background-image: linear-gradient(180deg, hsl(153 60% 30%), hsl(153 64% 21%)); box-shadow: 0 6px 16px -8px hsl(153 64% 20% / .6); }
+/* snow drift along the bottom edge of the viewport */
+html.xmas:not(.dark) body::after { content: ''; position: fixed; left: 0; right: 0; bottom: 0; height: 70px; z-index: 5; pointer-events: none; background: radial-gradient(60% 100% at 25% 100%, #fff 0, rgba(255, 255, 255, .0) 70%), radial-gradient(55% 90% at 78% 100%, #fff 0, rgba(255, 255, 255, 0) 70%); opacity: .85; }
