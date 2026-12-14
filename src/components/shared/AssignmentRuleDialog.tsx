@@ -197,6 +197,15 @@ export function AssignmentRuleDialog({ children, open, onOpenChange, rule, prese
       (c) => c && c.field && c.value !== undefined && c.value !== null && String(c.value).trim() !== ""
     )
 
+    // A rule with no conditions matches EVERY lead and, if it ranks first, silently takes
+    // leads meant for other campaigns/branches. Make that a deliberate choice.
+    if (cleanedCriteria.length === 0 && values.entity === 'Lead') {
+      const ok = window.confirm(
+        "This rule has no conditions, so it will take EVERY new lead (from all campaigns, forms and branches) and can override your other rules.\n\nPress Cancel to go back and pick a campaign or form. Press OK only if you really want a catch-all rule."
+      )
+      if (!ok) return
+    }
+
     if (values.distributionType === 'campaign_users' && (!values.assignTo?.users || values.assignTo.users.length === 0)) {
       toast.error("Please select at least one user for round-robin distribution")
       return

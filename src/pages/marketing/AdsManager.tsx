@@ -313,7 +313,7 @@ const AdsManager: React.FC = () => {
   // default and nothing changes until someone explicitly unchecks one.
   const disabledCampaignIds: string[] = (organisation?.integrations as any)?.meta?.disabledLeadSyncCampaignIds || [];
 
-  const handleToggleCampaignLeadSync = async (campaignId: string, enabled: boolean) => {
+  const handleToggleCampaignLeadSync = async (campaignId: string, enabled: boolean, campaignName?: string) => {
     try {
       const { updateOrganisation } = await import('../../services/settingsService');
       const currentIntegrations = (organisation?.integrations as any) || {};
@@ -325,13 +325,21 @@ const AdsManager: React.FC = () => {
         : currentDisabled.includes(campaignId)
           ? currentDisabled
           : [...currentDisabled, campaignId];
+      // Also remember the NAME: Meta sometimes omits the campaign id on a lead, and the
+      // name is then the only thing that can still block it.
+      const currentNames: string[] = meta.disabledLeadSyncCampaignNames || [];
+      const nm = (campaignName || '').trim();
+      const newNames = !nm ? currentNames : enabled
+        ? currentNames.filter((n: string) => n.trim().toLowerCase() !== nm.toLowerCase())
+        : currentNames.some((n: string) => n.trim().toLowerCase() === nm.toLowerCase()) ? currentNames : [...currentNames, nm];
 
       await updateOrganisation({
         integrations: {
           ...currentIntegrations,
           meta: {
             ...meta,
-            disabledLeadSyncCampaignIds: newDisabled
+            disabledLeadSyncCampaignIds: newDisabled,
+            disabledLeadSyncCampaignNames: newNames
           }
         }
       });
@@ -766,7 +774,7 @@ const AdsManager: React.FC = () => {
                           className="h-4 w-4 shrink-0 rounded border-gray-300 text-primary focus:ring-primary"
                           checked={!disabledCampaignIds.includes(camp.id)}
                           onClick={(e) => e.stopPropagation()}
-                          onChange={(e) => handleToggleCampaignLeadSync(camp.id, e.target.checked)}
+                          onChange={(e) => handleToggleCampaignLeadSync(camp.id, e.target.checked, camp.name)}
                           title="Sync leads from this campaign into the CRM"
                         />
                         <div className="min-w-0 flex-1">

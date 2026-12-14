@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import { Link } from 'react-router-dom';
 import { FileText, Route, RefreshCcw, ChevronDown, ChevronRight, ChevronsDownUp, ChevronsUpDown, Megaphone } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -8,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { AssignmentRuleDialog } from '@/components/shared/AssignmentRuleDialog';
 import { getLeadForms, getCampaignAssignees, type LeadFormOption } from '@/services/adService';
 import { AssigneeChips } from './AssigneeChips';
+import { getOrganisation, updateOrganisation } from '@/services/settingsService';
 import { formatIST } from '@/lib/dateUtils';
 
 /**
@@ -17,6 +19,25 @@ import { formatIST } from '@/lib/dateUtils';
 export function LeadFormsCard() {
   const { data: forms = [], isLoading, isFetching, refetch } = useQuery({ queryKey: ['lead-forms'], queryFn: getLeadForms, staleTime: 60000 });
   const { data: assignees } = useQuery({ queryKey: ['campaign-assignees'], queryFn: getCampaignAssignees, staleTime: 60000 });
+  const queryClient = useQueryClient();
+  const { data: organisation } = useQuery({ queryKey: ['organisation'], queryFn: getOrganisation });
+  const metaCfg = ((organisation as any)?.integrations?.meta) || {};
+  const disabledNames: string[] = (metaCfg.disabledLeadSyncCampaignNames || []).map((n: string) => String(n).trim().toLowerCase());
+  const isSyncOn = (n: string) => !disabledNames.includes(n.trim().toLowerCase());
+  // Turn lead sync on/off for ONE campaign/ad name that appears under a form. New leads from
+  // that name are then skipped; the form's other campaigns keep syncing.
+  const toggleName = async (name: string, enabled: boolean) => {
+    try {
+      const integrations = ((organisation as any)?.integrations) || {};
+      const meta = integrations.meta || {};
+      const cur: string[] = meta.disabledLeadSyncCampaignNames || [];
+      const key = name.trim().toLowerCase();
+      const next = enabled ? cur.filter((x) => x.trim().toLowerCase() !== key) : (cur.some((x) => x.trim().toLowerCase() === key) ? cur : [...cur, name.trim()]);
+      await updateOrganisation({ integrations: { ...integrations, meta: { ...meta, disabledLeadSyncCampaignNames: next } } } as any);
+      queryClient.invalidateQueries({ queryKey: ['organisation'] });
+      toast.success(enabled ? `Lead sync turned on for "${name}"` : `Lead sync turned off for "${name}"`);
+    } catch { toast.error('Failed to update sync setting'); }
+  };
   const [target, setTarget] = useState<LeadFormOption | null>(null);
   const [open, setOpen] = useState<Set<string>>(new Set());
   const namesOf = (f: LeadFormOption) => f.leadCampaignNames.filter((n) => n !== f.name);
@@ -74,8 +95,15 @@ export function LeadFormsCard() {
             </div>
             {open.has(f.id) && namesOf(f).length > 0 && (
               <div className="space-y-1 border-t border-border bg-muted/30 px-3 py-2 pl-14">
-                <p className="text-xs text-muted-foreground">Campaign / ad names on this form's leads</p>
-                {namesOf(f).map((n) => <div key={n} className="flex items-center gap-2 text-sm"><Megaphone className="h-3.5 w-3.5 text-muted-foreground" />{n}</div>)}
+                <p className="text-xs text-muted-foreground">Campaigns / ads on this form — untick to stop new leads from that one only</p>
+                {namesOf(f).map((n) => (
+                  <label key={n} className="flex cursor-pointer items-center gap-2 text-sm">
+                    <input type="checkbox" className="h-4 w-4" checked={isSyncOn(n)} onChange={(e) => toggleName(n, e.target.checked)} title="Untick to stop new leads from this campaign/ad" />
+                    <Megaphone className="h-3.5 w-3.5 text-muted-foreground" />
+                    <span className={isSyncOn(n) ? '' : 'text-muted-foreground line-through'}>{n}</span>
+                    {!isSyncOn(n) && <Badge variant="outline" className="text-[10px]">Sync off</Badge>}
+                  </label>
+                ))}
               </div>
             )}
             </div>

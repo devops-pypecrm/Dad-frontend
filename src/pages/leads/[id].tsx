@@ -738,11 +738,27 @@ export default function LeadDetailPage() {
                   <span>Last Re-enquiry: {formatIST(lead.lastEnquiryDate, "MMM d, yyyy")}</span>
                 </div>
               )}
-              {lead.nextFollowUp && (
-                <div className="flex items-center gap-3 text-indigo-600 dark:text-indigo-400 font-semibold">
-                  <Clock className="h-4 w-4" />
-                  <span>Next Follow-up: {formatIST(lead.nextFollowUp, "MMM d, yyyy, h:mm a")}</span>
-                </div>
+              {lead.nextFollowUp ? (() => {
+                const fu = lead.nextFollowUpDetail
+                const overdue = new Date(lead.nextFollowUp).getTime() < Date.now()
+                const owner = fu?.assignedTo ? `${fu.assignedTo.firstName || ''} ${fu.assignedTo.lastName || ''}`.trim() : ''
+                return (
+                  <div className={`rounded-xl border p-3 space-y-1.5 ${overdue ? 'border-red-300 bg-red-50 dark:bg-red-500/10' : 'border-indigo-200 bg-indigo-50 dark:bg-indigo-500/10'}`}>
+                    <div className={`flex items-center justify-between gap-2 text-xs font-semibold uppercase tracking-wide ${overdue ? 'text-red-600' : 'text-indigo-600 dark:text-indigo-400'}`}>
+                      <span className="flex items-center gap-1.5"><Clock className="h-3.5 w-3.5" />Next follow-up{overdue ? ' · Overdue' : ''}</span>
+                      {fu?.priority && <span className="rounded-full border px-2 py-0.5 text-[10px] normal-case">{String(fu.priority)}</span>}
+                    </div>
+                    <p className={`text-sm font-semibold ${overdue ? 'text-red-700 dark:text-red-400' : 'text-indigo-700 dark:text-indigo-300'}`}>{formatIST(lead.nextFollowUp, "MMM d, yyyy, h:mm a")}</p>
+                    {fu?.subject && <p className="text-sm font-medium text-foreground break-words">{fu.subject}</p>}
+                    {fu?.description && <p className="text-xs text-muted-foreground whitespace-pre-wrap break-words">{fu.description}</p>}
+                    {owner && <p className="text-xs text-muted-foreground">With {owner}</p>}
+                    <Button variant="outline" size="sm" className="h-7 w-full text-xs rounded-lg" onClick={() => setFollowUpDialogOpen(true)}>Reschedule / add follow-up</Button>
+                  </div>
+                )
+              })() : (
+                <Button variant="outline" size="sm" className="h-8 w-full text-xs rounded-lg" onClick={() => setFollowUpDialogOpen(true)}>
+                  <Clock className="mr-1.5 h-3.5 w-3.5" />Schedule a follow-up
+                </Button>
               )}
 
               <div className="pt-2 border-t">
