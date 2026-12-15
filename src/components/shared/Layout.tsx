@@ -342,7 +342,7 @@ function LayoutInner() {
         <TrainingSandboxBanner />
 
         {/* Standardized Header Container */}
-        <div className="flex items-center gap-2 bg-card border-b border-border px-2 sm:px-4 h-16 shadow-md shadow-black/5 shrink-0 z-20 relative transition-all duration-300">
+        <div className="app-topbar flex items-center gap-2 bg-card border-b border-border px-2 sm:px-4 h-16 shadow-md shadow-black/5 shrink-0 z-20 relative transition-all duration-300">
           <Button
             variant="ghost"
             size="icon"

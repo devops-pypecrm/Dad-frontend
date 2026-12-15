@@ -1252,6 +1252,15 @@ html.xmas .sb-root nav a.bg-sidebar-active svg { color: #0b3d27 !important; }
 html.xmas .sb-root > div:last-child { border-radius: 0 0 2rem 2rem; background: hsl(160 66% 6% / .6); border-color: hsl(152 40% 20%); }
 html.xmas .sb-root .xmas-scene { display: block; width: 100%; height: 6.5rem; flex: none; margin-top: auto; pointer-events: none; }
 
+/* top bar: floating rounded pill with margin all round, same language as the sidebar panel */
+html.xmas .app-topbar.bg-card {
+  margin: 6px 8px 0 0; height: 4rem; border: 1px solid hsl(142 70% 50% / .55); border-radius: 2rem;
+  box-shadow: 0 10px 28px -16px hsl(142 70% 35% / .55); padding-inline: .9rem;
+}
+html.xmas:not(.dark) .app-topbar.bg-card.border-b { background: #fff; border: 1px solid hsl(142 70% 50% / .55); border-image: none; }
+html.xmas.dark .app-topbar.bg-card { background: linear-gradient(180deg, hsl(158 62% 11%), hsl(160 66% 7%)); }
+@media (max-width: 1023px) { html.xmas .app-topbar.bg-card { margin: 6px 8px 0; } }
+
 /* app chrome: soft green-tinted shadows and rounder shapes (applies to light and dark) */
 html.xmas .finance-card, html.xmas [class*="rounded-xl"][class*="bg-card"], html.xmas [class*="rounded-2xl"][class*="bg-card"] { box-shadow: 0 10px 34px -14px hsl(153 64% 18% / .25); }
 html.xmas.dark .finance-card { box-shadow: 0 10px 34px -14px hsl(142 70% 20% / .35); border: 1px solid hsl(156 30% 16%); }
