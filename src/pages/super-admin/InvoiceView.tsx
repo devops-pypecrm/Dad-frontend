@@ -47,6 +47,7 @@ export function InvoiceView({ invoice }: { invoice: BillingInvoice }) {
             Billing Month: <b style={{ color: '#111' }}>{monthsLabel}</b><br />
             Due Date: <b style={{ color: '#111' }}>{d(invoice.dueDate)}</b>
           </div>
+          {invoice.status === 'cancelled' && <div style={{ marginTop: 6, display: 'inline-block', border: '2px solid #dc2626', color: '#dc2626', fontWeight: 800, padding: '2px 12px', borderRadius: 6, letterSpacing: 2 }}>CANCELLED</div>}
           {invoice.status === 'paid' && <div style={{ marginTop: 6, display: 'inline-block', border: `2px solid ${GREEN}`, color: GREEN, fontWeight: 800, padding: '2px 12px', borderRadius: 6, letterSpacing: 2 }}>PAID</div>}
         </div>
       </div>
@@ -93,7 +94,7 @@ export function InvoiceView({ invoice }: { invoice: BillingInvoice }) {
           <p style={{ margin: '0 0 8px' }}>Charged for {users} active users, as verified with {org} for {invoice.lines.map((l) => l.label).join(' and ')}.</p>
           <p style={{ margin: '0 0 8px' }}>Rate: ₹{invoice.ratePerUser} per user per month. Duration: {invoice.months} month{invoice.months > 1 ? 's' : ''}.</p>
           <p style={{ margin: 0 }}>Please quote the invoice number when making payment.</p>
-          {invoice.notes && <p style={{ margin: '8px 0 0' }}>{invoice.notes}</p>}
+          {invoice.notes && <p style={{ margin: '8px 0 0', whiteSpace: 'pre-line' }}>{invoice.notes}</p>}
         </div>
       </div>
       <div style={{ borderTop: '1px solid #e5e7eb', marginTop: 24, paddingTop: 10, textAlign: 'center', fontSize: 9, color: '#9ca3af' }}>This is a computer-generated invoice. For queries, contact info@pypecrm.com</div>

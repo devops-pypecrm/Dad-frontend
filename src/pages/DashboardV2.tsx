@@ -166,7 +166,7 @@ export default function DashboardV2() {
   const onDrop = (e: DragEvent, to: string) => { e.preventDefault(); if (dragId) move(dragId, to); setDragId(null); setOverId(null); };
 
   return (
-    <div className={`dash-canvas ${isDark ? "dark dash-dark" : "dash-light"} relative overflow-hidden rounded-[2rem] p-4 text-foreground animate-in fade-in duration-500 sm:p-7`}>
+    <div className={`dash-canvas ${isDark ? "dark dash-dark" : "dash-light"} relative overflow-hidden  p-4 text-foreground animate-in fade-in duration-500 sm:p-7`}>
       <div className="relative z-10 space-y-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>

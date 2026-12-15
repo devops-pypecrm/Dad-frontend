@@ -41,6 +41,7 @@ const ymNow = () => new Date().toISOString().slice(0, 7)
 const errMsg = (e: any) => e?.response?.data?.message || e?.message || 'Something went wrong'
 
 function StatusBadge({ status }: { status: string }) {
+  if (status === 'cancelled') return <Badge className="bg-red-100 text-red-700 hover:bg-red-100 gap-1">Cancelled</Badge>
   return status === 'paid'
     ? <Badge className="bg-green-100 text-green-700 hover:bg-green-100 gap-1"><CheckCircle2 className="h-3 w-3" />Paid</Badge>
     : <Badge className="bg-amber-100 text-amber-700 hover:bg-amber-100 gap-1"><Clock className="h-3 w-3" />Pending</Badge>
@@ -69,6 +70,11 @@ export default function SuperAdminBillingPage() {
     mutationFn: ({ id, to }: { id: string; to: 'paid' | 'pending' }) => billingApi.update(id, { status: to }),
     onSuccess: () => { toast.success('Payment status updated'); refresh() }, onError: (e) => toast.error(errMsg(e)),
   })
+  const cancelInv = useMutation({
+    mutationFn: ({ id, reason }: { id: string; reason: string }) => billingApi.update(id, { status: 'cancelled', cancelReason: reason }),
+    onSuccess: () => { toast.success('Invoice cancelled'); refresh() }, onError: (e) => toast.error(errMsg(e)),
+  })
+  const askCancel = (id: string) => { const reason = window.prompt('Reason for cancelling this invoice (required, shown on the invoice):'); if (reason && reason.trim().length >= 5) cancelInv.mutate({ id, reason: reason.trim() }); else if (reason !== null) toast.error('Please give a proper reason (at least 5 characters)') }
   const del = useMutation({
     mutationFn: (id: string) => billingApi.remove(id),
     onSuccess: () => { toast.success('Invoice deleted'); setDeleting(null); refresh() }, onError: (e) => toast.error(errMsg(e)),
@@ -119,7 +125,7 @@ export default function SuperAdminBillingPage() {
         <Card className="finance-card"><CardContent className="p-4 space-y-4">
           <div className="flex flex-wrap gap-3">
             <div className="relative"><Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" /><Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search organisation / invoice no." className="pl-9 w-64 rounded-[10px]" /></div>
-            <Select value={status} onValueChange={setStatus}><SelectTrigger className="w-36 rounded-[10px]"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All status</SelectItem><SelectItem value="pending">Pending</SelectItem><SelectItem value="paid">Paid</SelectItem></SelectContent></Select>
+            <Select value={status} onValueChange={setStatus}><SelectTrigger className="w-36 rounded-[10px]"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All status</SelectItem><SelectItem value="pending">Pending</SelectItem><SelectItem value="paid">Paid</SelectItem><SelectItem value="cancelled">Cancelled</SelectItem></SelectContent></Select>
             <Select value={orgFilter} onValueChange={setOrgFilter}><SelectTrigger className="w-52 rounded-[10px]"><SelectValue placeholder="Organisation" /></SelectTrigger><SelectContent><SelectItem value="all">All organisations</SelectItem>{orgs.map((o) => <SelectItem key={o.id} value={o.id}>{o.name}</SelectItem>)}</SelectContent></Select>
             <Input type="month" value={month} onChange={(e) => setMonth(e.target.value)} className="w-44 rounded-[10px]" />
             {(status !== 'all' || orgFilter !== 'all' || month) && <Button variant="ghost" onClick={() => { setStatus('all'); setOrgFilter('all'); setMonth('') }}>Clear</Button>}
@@ -139,8 +145,8 @@ export default function SuperAdminBillingPage() {
                     <td className="py-3 pr-4 font-medium">{inr(i.total)}</td>
                     <td className="py-3 pr-4"><StatusBadge status={i.status} />{i.paidAt && <div className="text-[11px] text-muted-foreground">{fmtDate(i.paidAt)}</div>}</td>
                     <td className="py-3 text-right whitespace-nowrap">
-                      <Button size="sm" variant="outline" className="rounded-[8px] mr-2" onClick={() => toggleStatus.mutate({ id: i.id, to: i.status === 'paid' ? 'pending' : 'paid' })}>{i.status === 'paid' ? <><RotateCcw className="h-3.5 w-3.5 mr-1" />Mark pending</> : <><CheckCircle2 className="h-3.5 w-3.5 mr-1" />Mark paid</>}</Button>
-                      <Button size="icon" variant="ghost" onClick={() => setDeleting(i)}><Trash2 className="h-4 w-4 text-red-500" /></Button>
+                      {i.status !== 'cancelled' && <Button size="sm" variant="outline" className="rounded-[8px] mr-2" onClick={() => toggleStatus.mutate({ id: i.id, to: i.status === 'paid' ? 'pending' : 'paid' })}>{i.status === 'paid' ? <><RotateCcw className="h-3.5 w-3.5 mr-1" />Mark pending</> : <><CheckCircle2 className="h-3.5 w-3.5 mr-1" />Mark paid</>}</Button>}
+                      {i.status === 'pending' && <Button size="sm" variant="ghost" className="text-red-600" onClick={() => askCancel(i.id)}>Cancel invoice</Button>}
                     </td>
                   </tr>
                 ))}
@@ -220,7 +226,7 @@ function InvoiceDialog({ id, onClose, onChanged }: { id: string | null; onClose:
         <div className="flex items-center justify-between gap-2 border-b px-5 py-3 sticky top-0 bg-background z-10">
           <DialogTitle className="text-base">{inv?.invoiceNumber || 'Invoice'}</DialogTitle>
           <div className="flex gap-2 mr-8">
-            {inv && <Button size="sm" variant="outline" onClick={() => m.mutate(inv.status === 'paid' ? 'pending' : 'paid')}>{inv.status === 'paid' ? 'Mark pending' : 'Mark paid'}</Button>}
+            {inv && inv.status !== 'cancelled' && <Button size="sm" variant="outline" onClick={() => m.mutate(inv.status === 'paid' ? 'pending' : 'paid')}>{inv.status === 'paid' ? 'Mark pending' : 'Mark paid'}</Button>}
             <Button size="sm" onClick={() => printInvoice(inv?.invoiceNumber)}><Printer className="h-4 w-4 mr-1" />Print / PDF</Button>
           </div>
         </div>
