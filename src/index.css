@@ -1278,11 +1278,11 @@ html.xmas:not(.dark) body::after { content: ''; position: fixed; left: 0; right:
 /* ---- Dashboard: glass bento canvas (dark + light variants; wrapper gets .dark only in dark mode) ---- */
 .dash-canvas { position: relative; }
 .dash-dark {
-  background: radial-gradient(60% 50% at 85% 0%, hsl(0 75% 40% / .5), transparent 70%), radial-gradient(55% 50% at 0% 100%, hsl(268 65% 36% / .5), transparent 70%), linear-gradient(135deg, hsl(268 45% 12%), hsl(345 50% 9%) 60%, hsl(0 55% 11%));
+  background: radial-gradient(60% 50% at 85% 0%, hsl(0 80% 42% / .55), transparent 70%), radial-gradient(55% 50% at 0% 100%, hsl(150 60% 22% / .55), transparent 70%), linear-gradient(135deg, hsl(0 55% 11%), hsl(0 50% 8%) 60%, hsl(150 35% 8%));
   box-shadow: 0 30px 70px -30px hsl(228 50% 4% / .7), inset 0 0 0 1px hsl(0 0% 100% / .07);
 }
 .dash-light {
-  background: radial-gradient(55% 45% at 90% 0%, hsl(0 90% 88% / .85), transparent 70%), radial-gradient(50% 45% at 0% 100%, hsl(268 80% 88% / .85), transparent 70%), linear-gradient(135deg, #f1ebfb, #f8ecf1 60%, #fdeceb);
+  background: radial-gradient(55% 45% at 90% 0%, hsl(0 90% 86% / .85), transparent 70%), radial-gradient(50% 45% at 0% 100%, hsl(150 55% 84% / .85), transparent 70%), linear-gradient(135deg, #fdecea, #fff4f2 60%, #eef8f1);
   box-shadow: 0 30px 60px -34px hsl(250 40% 40% / .35), inset 0 0 0 1px hsl(0 0% 100% / .8);
 }
 .dash-card { border-radius: 1.75rem; overflow: hidden; backdrop-filter: blur(14px); }
